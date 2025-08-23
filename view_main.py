@@ -96,7 +96,7 @@ class Application(Func, App_Bd_Colab, App_Bd_Pontos, App_Senha, App_Alt_Senha, F
         self.user_icon = PhotoImage(data = base64.b64decode(self.iu))
 
         self.lbl_user_icon = Label(image=self.user_icon, bg='#205D9C')
-        self.lbl_user_icon.place(relx=0.5, rely=0.30, anchor='center')
+        self.lbl_user_icon.place(relx=0.5, rely=0.25, anchor='center')
 
         # Label colaborador
         self.colab = Label(self.frame_cb_box, text = "Colaborador:", bg = '#205D9C', fg = 'white', font = ('verdana', 14, 'bold'))
