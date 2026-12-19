@@ -4,8 +4,9 @@ from views.componentes import avisar
 
 
 class ColaboradoresController:
-    def __init__(self, master, colaboradores, senha, ao_alterar):
+    def __init__(self, master, colaboradores, ocorrencias, senha, ao_alterar):
         self.model = colaboradores
+        self.ocorrencias = ocorrencias
         self.senha = senha
         self.ao_alterar = ao_alterar
         self.view = ColaboradoresView(master, self)
@@ -39,5 +40,6 @@ class ColaboradoresController:
             return
         codigo, _, _ = self.view.obter_dados()
         self.model.excluir(codigo)
+        self.ocorrencias.excluir_do_colaborador(codigo)
         self._atualizar()
         avisar("Colaborador excluído!")

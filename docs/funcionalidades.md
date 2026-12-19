@@ -12,9 +12,10 @@ Descreve o comportamento atual. Os defeitos estão em
 | Adicionar, alterar ou excluir pontos | De administrador |
 | Remover dados antigos | De administrador |
 | Gerar planilhas | De administrador |
+| Adicionar ou excluir feriados | De administrador |
+| Adicionar atestado, adicionar ou remover faltas | De administrador |
 | Alterar a senha de administrador | De administrador (a atual) |
-| Abrir "Gerenciar Colaboradores" e "Gerenciar Dados", buscar pontos | Nenhuma (P6) |
-| Adicionar atestado, adicionar ou remover faltas | Nenhuma (P6) |
+| Abrir as janelas de gerenciamento e buscar pontos | Nenhuma (P6) |
 
 A senha de administrador é pedida a cada ação. Se ela ainda não existir, o sistema abre o
 cadastro, e a ação precisa ser repetida depois.
@@ -79,23 +80,49 @@ atualizada. Os valores anteriores não são guardados.
 ## Planilhas
 
 **Gerar Planilha** cria um arquivo por colaborador para o mês e o ano informados, a partir de
-`controle_de_ponto.xlsx`:
+`controle_de_ponto.xlsx` e do que está no banco. Se a planilha já existir, ela é recriada, e as
+faltas, os atestados e os feriados são mantidos.
 
-- os quatro horários de cada dia são preenchidos, com 0 onde não houver ponto;
-- dias sem nenhum ponto recebem "Falta sem Justificativa", exceto domingos;
-- se a planilha já existir, ela é substituída (P1).
+Se nenhum feriado nacional do ano estiver cadastrado, o sistema oferece cadastrá-los antes.
+
+A situação de cada dia é definida nesta ordem:
+
+| Condição | Resultado na planilha |
+|---|---|
+| Feriado, sem pontos | "Feriado" (verde), sem atraso |
+| Feriado, com pontos | Horários normais, e todas as horas contam como extras |
+| Atestado lançado | "Falta com Atestado" (azul) |
+| Falta lançada | "Falta sem Justificativa" (vermelho), mesmo que haja pontos |
+| Falta removida | Horários do dia, ou 0, sem falta |
+| Sem pontos, até hoje, exceto domingo | "Falta sem Justificativa" |
+| Demais casos | Horários do dia, com 0 onde não houver ponto |
 
 A própria planilha calcula horas trabalhadas, atrasos e horas extras. A carga horária do modelo é
-de 8h de segunda a sexta, 4h no sábado e 0h no domingo.
+de 8h de segunda a sexta, 4h no sábado e 0h em domingos e feriados.
+
+## Feriados
+
+Em **Opções > Gerenciar Feriados**. Cada feriado é definido uma única vez e vale para todos os
+colaboradores. Adicionar e excluir exigem a senha de administrador.
+
+- **Adicionar nacionais:** calcula e cadastra os feriados nacionais do ano mostrado, inclusive a
+  Sexta-feira Santa, cuja data muda. O sistema pergunta se deve incluir Carnaval (segunda e terça)
+  e Corpus Christi, que não são feriados nacionais.
+- **Adicionar:** para feriados estaduais, municipais ou da loja. Com **Repetir todo ano**, vale
+  também para os anos seguintes.
+- **Excluir:** remove o feriado selecionado. Um feriado que se repete é removido de todos os anos.
+
+As planilhas que já existem são atualizadas na hora, só nos dias envolvidos.
 
 ## Faltas e atestados
 
-Ficam em **Gerenciar Dados > Opções Avançadas**. Alteram apenas a planilha, nunca o banco de
-pontos.
+Ficam em **Gerenciar Dados > Opções Avançadas** e exigem a senha de administrador. São gravados no
+banco. Se a planilha do mês já existir, o dia é atualizado nela; se não, a informação entra quando
+ela for gerada.
 
-- **Adicionar atestado:** troca "Falta sem Justificativa" por "Falta com Atestado" no dia. Avisa se
-  não houver falta ou se já houver atestado. A planilha precisa existir.
-- **Adicionar falta:** marca a falta no dia e apaga os horários daquele dia na planilha. A planilha
-  precisa existir.
-- **Remover faltas:** com `*/MM/AAAA`, recria a planilha do mês sem marcar nenhuma falta (P1). A
-  remoção de um único dia não está implementada (P8).
+- **Adicionar atestado:** justifica a falta do dia. Também aceita dias futuros, para atestados de
+  vários dias. Não é aceito em feriado, em domingo sem falta lançada ou em dia com pontos.
+- **Adicionar falta:** marca falta no dia, mesmo com pontos registrados. Os pontos continuam no
+  banco e voltam à planilha se a falta for removida. Não é aceito em feriado.
+- **Remover faltas:** com `DD/MM/AAAA`, remove a falta ou o atestado daquele dia. Com `*/MM/AAAA`,
+  remove todas as faltas do mês até hoje e mantém os atestados.

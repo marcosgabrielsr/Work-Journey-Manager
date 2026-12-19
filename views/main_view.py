@@ -28,6 +28,7 @@ class MainView(tk.Tk):
 
         opcoes.add_command(label="Gerenciar Colaboradores", command=self.controller.abrir_colaboradores)
         opcoes.add_command(label="Gerenciar Dados", command=self.controller.abrir_pontos)
+        opcoes.add_command(label="Gerenciar Feriados", command=self.controller.abrir_feriados)
         opcoes.add_command(label="Gerar Planilha", command=self.controller.abrir_planilhas)
         opcoes.add_command(label="Alterar Senha", command=self.controller.alterar_senha)
 

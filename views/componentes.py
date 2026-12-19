@@ -11,6 +11,11 @@ def avisar(mensagem, titulo="Aviso"):
     messagebox.showinfo(titulo, mensagem)
 
 
+def perguntar(mensagem, titulo="Confirmação"):
+    """Pergunta de sim ou não. Retorna True para sim."""
+    return messagebox.askyesno(titulo, mensagem)
+
+
 def fonte(tamanho, negrito=True):
     return ("verdana", tamanho, "bold" if negrito else "normal")
 

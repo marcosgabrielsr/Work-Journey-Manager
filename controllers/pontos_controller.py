@@ -1,5 +1,4 @@
 """Controller da janela de pontos."""
-from controllers.faltas_controller import FaltasController
 from models.ponto import ORIGEM_ADMIN, ORIGEM_AUTOMATICA, ORIGEM_MANUAL
 from views.componentes import avisar
 from views.pontos_view import PontosView
@@ -16,12 +15,11 @@ ORIGENS = {
 
 
 class PontosController:
-    def __init__(self, master, pontos, colaboradores, planilhas, senha):
+    def __init__(self, master, pontos, colaboradores, faltas, senha):
         self.model = pontos
         self.senha = senha
-        nomes = colaboradores.listar_nomes()
-        self.view = PontosView(master, self, nomes, MOMENTOS)
-        self.faltas = FaltasController(self.view, planilhas, nomes)
+        self.view = PontosView(master, self, colaboradores.listar_nomes(), MOMENTOS)
+        self.faltas = faltas
         self._mostrar(self.model.buscar())
 
     def _mostrar(self, pontos):
@@ -82,10 +80,10 @@ class PontosController:
         avisar("Dados Removidos")
 
     def abrir_atestado(self):
-        self.faltas.abrir_atestado()
+        self.faltas.abrir_atestado(self.view)
 
     def abrir_adicionar_falta(self):
-        self.faltas.abrir_adicionar()
+        self.faltas.abrir_adicionar(self.view)
 
     def abrir_remover_faltas(self):
-        self.faltas.abrir_remover()
+        self.faltas.abrir_remover(self.view)

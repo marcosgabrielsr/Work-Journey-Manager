@@ -5,7 +5,7 @@ Todos os arquivos ficam na raiz do projeto. Os caminhos são definidos em `confi
 | Arquivo | Conteúdo | No git? |
 |---|---|---|
 | `colab.bd` | Colaboradores (SQLite) | Não |
-| `pontos.bd` | Pontos (SQLite) | Não |
+| `pontos.bd` | Pontos, faltas, atestados e feriados (SQLite) | Não |
 | `senha.json` | Senha de administrador | Não |
 | `planilhas/MM-AAAA/COD-MM-AAAA.xlsx` | Planilhas geradas (COD é o código do colaborador) | Não |
 | `controle_de_ponto.xlsx` | Modelo das planilhas | Sim |
@@ -36,6 +36,34 @@ O que não está no git não tem nenhuma cópia automática. Faça backup desses
 abre um banco antigo. Se houver pontos repetidos para o mesmo dia e momento, a planilha usa o
 primeiro que foi gravado.
 
+## pontos.bd, tabela `ocorrencias`
+
+Guarda só o que o administrador lançou. A falta de quem não registrou pontos é calculada, não
+gravada. Há no máximo uma ocorrência por colaborador e dia.
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `cod_colab` | INTEGER | Código do colaborador |
+| `data` | CHAR(10) | `DD/MM/AAAA` |
+| `tipo` | INTEGER | 1 falta, 2 atestado, 3 falta removida |
+
+São apagadas quando o colaborador é excluído, pois o SQLite pode reaproveitar o código dele.
+
+## pontos.bd, tabela `feriados`
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `cod` | INTEGER | Chave primária |
+| `dia`, `mes`, `ano` | INTEGER | Data do feriado |
+| `nome` | CHAR(40) | |
+| `anual` | INTEGER | 1 se vale também para os anos seguintes |
+
+## Atualização de versões antigas
+
+As tabelas novas são criadas sozinhas. Atestados que versões antigas gravavam só na planilha são
+levados para o banco quando ela é regerada ou atualizada. Faltas lançadas à mão em dias **com**
+pontos não são, pois não dá para diferenciá-las de faltas já corrigidas. Lance-as de novo.
+
 ## senha.json
 
 ```json
@@ -50,7 +78,10 @@ Arquivos antigos também têm o campo `confirn`, que não é mais usado.
 |---|---|
 | 1ª aba, `C4` | Primeiro dia do mês, preenchido pelo sistema |
 | 2ª aba, `D4` | Nome do colaborador, preenchido pelo sistema |
+| 2ª aba, `A7:A37` | Tipo do dia; o sistema escreve `F` nos feriados |
 | 2ª aba, `D7:G37` | Horários; o dia 1 fica na linha 7 |
 | 2ª aba, `T6:V13` | Carga horária por dia da semana |
+
+A lista de feriados da 1ª aba não é usada: os feriados vêm do banco.
 
 As demais colunas são fórmulas do modelo. O código depende da ordem das abas e dessas posições.

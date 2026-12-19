@@ -3,23 +3,14 @@
 Levantamento de 19/12/2026. Salvo indicação contrária, cada item foi confirmado executando o
 sistema ou conferindo o código. Os cálculos da planilha foram conferidos no LibreOffice.
 
-## Prioridade alta: resultado errado ou perda de dados
+Os números são fixos: os que faltam na sequência (P1, P3, P8 e P9) já foram resolvidos.
 
-### P1. Gerar a planilha de novo apaga atestados e faltas manuais
-Eles só existem dentro do arquivo `.xlsx`, que é recriado do zero. "Remover faltas" do mês inteiro
-causa o mesmo.
-**Ajuste:** guardar faltas e atestados no banco e aplicá-los ao gerar a planilha.
+## Prioridade alta: resultado errado ou perda de dados
 
 ### P2. Atestado conta como atraso
 Na planilha, um dia com "Falta com Atestado" soma a carga horária inteira (8h) em "Atrasos", igual a
 uma falta sem justificativa.
 **Ajuste:** mudar a fórmula da coluna K do modelo para ignorar atestados.
-
-### P3. Feriados não são reconhecidos
-As fórmulas procuram um intervalo chamado `rngFeriados`, que não existe no modelo. Além disso, as
-datas listadas são de 2017 e 2018. O feriado é tratado como dia comum e, sem ponto, vira falta, pois
-o código também não conhece feriados.
-**Ajuste:** ter uma lista de feriados atualizada, usada pelo código e pelo modelo.
 
 ### P4. Os pontos são ligados ao nome, e não ao código do colaborador
 - Renomear um colaborador faz os pontos antigos deixarem de aparecer na planilha dele.
@@ -35,23 +26,20 @@ recebe "Colaborador não encontrado" ao registrar o ponto.
 **Contorno:** sempre digitar a senha ao alterar.
 **Ajuste:** manter a senha atual quando o campo estiver vazio.
 
-### P6. Telas e ações administrativas sem senha
-Qualquer pessoa pode ver os pontos de todos, adicionar atestados e adicionar ou remover faltas.
+### P6. Qualquer pessoa pode ver os pontos de todos
+"Gerenciar Dados" e "Gerenciar Colaboradores" abrem sem senha. As alterações já exigem senha.
 **Ajuste:** pedir a senha ao abrir essas janelas.
 
 ### P7. "Remover dados antigos" apaga sem avisar o que será perdido
 Na virada do mês, apaga inclusive o mês que acabou de terminar, mesmo que as planilhas dele ainda
 não tenham sido geradas. Não há confirmação além da senha, nem como desfazer.
+
+Além disso, gerar de novo a planilha de um mês cujos pontos foram apagados substitui os horários
+por faltas. Lançar faltas, atestados e feriados nesse mês é seguro, pois só altera os dias
+envolvidos.
 **Ajuste:** mostrar quantos pontos serão apagados, pedir confirmação e fazer um backup antes.
 
 ## Prioridade média: incompleto ou confuso
-
-### P8. Não é possível remover a falta de um único dia
-Nunca foi implementado. O sistema avisa e sugere o mês inteiro (`*/MM/AAAA`).
-
-### P9. Dias que ainda não chegaram viram falta
-Gerar a planilha antes de o mês terminar marca os dias futuros como "Falta sem Justificativa".
-**Ajuste:** marcar faltas apenas até o dia anterior ao atual.
 
 ### P10. Senhas em texto puro
 As senhas em `colab.bd` e `senha.json` podem ser lidas por quem tiver acesso aos arquivos. Versões
@@ -60,7 +48,7 @@ antigas deles continuam no histórico do git.
 
 ### P11. O formulário do administrador não valida horário, data nem nome
 Um horário como `08:00`, em vez de `0800`, é aceito, mas depois interrompe a geração das planilhas
-sem nenhum aviso na tela.
+sem nenhum aviso na tela. O mesmo vale para a atualização das planilhas ao lançar faltas e feriados.
 **Ajuste:** usar nesse campo a mesma validação da tela principal.
 
 ### P12. O total de "Ocorrências" da planilha é sempre zero
@@ -71,7 +59,8 @@ Se só a entrada foi registrada, a planilha considera 0h trabalhadas e 8h de atr
 
 ### P14. Erros inesperados não aparecem para o usuário
 Eles só vão para o terminal, e a tela parece não responder. Um caso provável, ainda não testado, é
-gerar a planilha no Windows enquanto ela está aberta no Excel.
+gerar a planilha no Windows enquanto ela está aberta no Excel. Ao lançar faltas, atestados e
+feriados esse caso já é avisado.
 
 ### P15. "Alterar" e "Excluir" confirmam sucesso mesmo sem código
 Com o código vazio ou inexistente, nada muda, mas a mensagem diz que deu certo.

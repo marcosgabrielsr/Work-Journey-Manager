@@ -3,10 +3,14 @@ from datetime import datetime
 
 import config
 from controllers.colaboradores_controller import ColaboradoresController
+from controllers.faltas_controller import FaltasController
+from controllers.feriados_controller import FeriadosController
 from controllers.planilha_controller import PlanilhaController
 from controllers.pontos_controller import PontosController
 from controllers.senha_controller import SenhaController
 from models.colaborador import ColaboradorModel
+from models.feriado import FeriadoModel
+from models.ocorrencia import OcorrenciaModel
 from models.planilha import PlanilhaModel
 from models.ponto import PontoModel
 from models.senha import SenhaModel
@@ -22,7 +26,10 @@ class MainController:
     def __init__(self):
         self.colaboradores = ColaboradorModel()
         self.pontos = PontoModel()
-        self.planilhas = PlanilhaModel(self.colaboradores, self.pontos)
+        self.ocorrencias = OcorrenciaModel()
+        self.feriados = FeriadoModel()
+        self.planilhas = PlanilhaModel(self.colaboradores, self.pontos,
+                                       self.ocorrencias, self.feriados)
         self.senha = SenhaController(SenhaModel())
 
         self.view = MainView(self, TURNOS, config.ICONE_USUARIO)
@@ -78,15 +85,20 @@ class MainController:
         return None
 
     def abrir_colaboradores(self):
-        ColaboradoresController(self.view, self.colaboradores, self.senha,
+        ColaboradoresController(self.view, self.colaboradores, self.ocorrencias, self.senha,
                                 ao_alterar=self.atualizar_colaboradores)
 
     def abrir_pontos(self):
-        PontosController(self.view, self.pontos, self.colaboradores, self.planilhas, self.senha)
+        faltas = FaltasController(self.colaboradores, self.ocorrencias, self.feriados,
+                                  self.planilhas, self.senha)
+        PontosController(self.view, self.pontos, self.colaboradores, faltas, self.senha)
+
+    def abrir_feriados(self):
+        FeriadosController(self.view, self.feriados, self.planilhas, self.senha)
 
     def abrir_planilhas(self):
         if self.senha.autorizar(self.view):
-            PlanilhaController(self.view, self.planilhas)
+            PlanilhaController(self.view, self.planilhas, self.feriados)
 
     def alterar_senha(self):
         self.senha.alterar(self.view)

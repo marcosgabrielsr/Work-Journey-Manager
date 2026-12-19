@@ -9,6 +9,8 @@ models/                        dados e regras de armazenamento
   banco.py                     conexão com o SQLite
   colaborador.py               colab.bd
   ponto.py                     pontos.bd
+  ocorrencia.py                faltas e atestados (pontos.bd)
+  feriado.py                   feriados e cálculo dos nacionais (pontos.bd)
   senha.py                     senha.json
   planilha.py                  arquivos .xlsx
 views/                         janelas
@@ -16,6 +18,7 @@ views/                         janelas
   main_view.py                 tela principal
   colaboradores_view.py        gerenciar colaboradores
   pontos_view.py               gerenciar dados
+  feriados_view.py             gerenciar feriados
   planilha_view.py             gerar planilha
   faltas_view.py               atestado, adicionar e remover faltas
   senha_view.py                pedir, cadastrar e alterar senha
@@ -47,6 +50,7 @@ assets/                        ícone
 | Mudar uma regra de registro do ponto | `controllers/main_controller.py` |
 | Acrescentar uma coluna ao banco de pontos | `models/ponto.py`, incluindo a atualização de bancos antigos em `_criar_tabela` |
 | Mudar cores ou componentes comuns | `views/componentes.py` |
-| Mudar o preenchimento da planilha | `models/planilha.py` |
+| Mudar o preenchimento da planilha ou o que conta como falta | `models/planilha.py` |
+| Mudar a lista de feriados nacionais | `models/feriado.py` |
 
 O projeto ainda não tem testes automatizados.
