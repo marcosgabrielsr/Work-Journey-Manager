@@ -34,16 +34,30 @@ class ColaboradorModel:
                 "INSERT INTO colab (nome_colab, senha) VALUES (?, ?)", (nome, senha)
             )
 
-    def alterar(self, cod, nome, senha):
+    def renomear(self, cod, nome):
         with conectar(self.caminho) as conn:
-            conn.execute(
-                "UPDATE colab SET nome_colab = ?, senha = ? WHERE cod = ?",
-                (nome, senha, cod),
-            )
+            conn.execute("UPDATE colab SET nome_colab = ? WHERE cod = ?", (nome, cod))
+
+    def definir_senha(self, cod, senha):
+        with conectar(self.caminho) as conn:
+            conn.execute("UPDATE colab SET senha = ? WHERE cod = ?", (senha, cod))
 
     def excluir(self, cod):
         with conectar(self.caminho) as conn:
             conn.execute("DELETE FROM colab WHERE cod = ?", (cod,))
+
+    def obter_nome(self, cod):
+        """Retorna o nome do colaborador, ou None se o código não existir."""
+        with conectar(self.caminho) as conn:
+            linha = conn.execute("SELECT nome_colab FROM colab WHERE cod = ?", (cod,)).fetchone()
+        return linha[0] if linha else None
+
+    def nome_em_uso(self, nome, exceto=None):
+        """Indica se outro colaborador, além do código em exceto, já tem esse nome."""
+        with conectar(self.caminho) as conn:
+            return conn.execute(
+                "SELECT 1 FROM colab WHERE nome_colab = ? COLLATE NOCASE AND cod IS NOT ?",
+                (nome, exceto)).fetchone() is not None
 
     def obter_codigo(self, nome):
         """Retorna o código do colaborador, ou None se ele não existir."""

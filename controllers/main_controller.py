@@ -16,6 +16,7 @@ from models.ponto import PontoModel
 from models.senha import SenhaModel
 from views.componentes import avisar
 from views.main_view import MainView
+from views.senha_view import MinhaSenhaView
 
 # A posição de cada texto é o tipo gravado no banco de dados
 TURNOS = ("Inicio de Turno", "Saida para Almoço", "Retorno do Almoço", "Fim de turno")
@@ -85,7 +86,8 @@ class MainController:
         return None
 
     def abrir_colaboradores(self):
-        ColaboradoresController(self.view, self.colaboradores, self.ocorrencias, self.senha,
+        ColaboradoresController(self.view, self.colaboradores, self.pontos, self.ocorrencias,
+                                self.planilhas, self.senha,
                                 ao_alterar=self.atualizar_colaboradores)
 
     def abrir_pontos(self):
@@ -102,3 +104,18 @@ class MainController:
 
     def alterar_senha(self):
         self.senha.alterar(self.view)
+
+    def alterar_minha_senha(self):
+        MinhaSenhaView(self.view, self.colaboradores.listar_nomes(), self._gravar_minha_senha)
+
+    def _gravar_minha_senha(self, janela, nome, atual, nova, repetida):
+        if not nome or not nova:
+            avisar("Preencha todos os campos!")
+        elif atual != self.colaboradores.obter_senha(nome):
+            avisar("Senha atual inválida")
+        elif nova != repetida:
+            avisar("As novas senhas não são iguais")
+        else:
+            self.colaboradores.definir_senha(self.colaboradores.obter_codigo(nome), nova)
+            janela.destroy()
+            avisar("Senha alterada!")

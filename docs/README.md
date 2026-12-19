@@ -27,5 +27,5 @@ No Windows, o `tkinter` já vem com o instalador do Python. No Ubuntu/Pop!_OS, i
 
 Na primeira execução os bancos são criados vazios. Para começar:
 
-1. Em **Opções > Alterar Senha**, cadastre a senha de administrador.
-2. Em **Opções > Gerenciar Colaboradores**, cadastre os colaboradores.
+1. Em **Gerenciamento > Alterar Senha de Administrador**, cadastre a senha de administrador.
+2. Em **Gerenciamento > Gerenciar Colaboradores**, cadastre os colaboradores.

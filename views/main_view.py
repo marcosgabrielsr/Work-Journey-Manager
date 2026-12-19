@@ -21,16 +21,22 @@ class MainView(tk.Tk):
     def _criar_menu(self):
         barra = tk.Menu(self)
         self.config(menu=barra)
-        opcoes = tk.Menu(barra, tearoff=0)
+        gerenciamento = tk.Menu(barra, tearoff=0)
+        utilitarios = tk.Menu(barra, tearoff=0)
         sobre = tk.Menu(barra, tearoff=0)
-        barra.add_cascade(label="Opções", menu=opcoes)
+        barra.add_cascade(label="Gerenciamento", menu=gerenciamento)
+        barra.add_cascade(label="Utilitários", menu=utilitarios)
         barra.add_cascade(label="Sobre", menu=sobre)
 
-        opcoes.add_command(label="Gerenciar Colaboradores", command=self.controller.abrir_colaboradores)
-        opcoes.add_command(label="Gerenciar Dados", command=self.controller.abrir_pontos)
-        opcoes.add_command(label="Gerenciar Feriados", command=self.controller.abrir_feriados)
-        opcoes.add_command(label="Gerar Planilha", command=self.controller.abrir_planilhas)
-        opcoes.add_command(label="Alterar Senha", command=self.controller.alterar_senha)
+        gerenciamento.add_command(label="Gerenciar Colaboradores", command=self.controller.abrir_colaboradores)
+        gerenciamento.add_command(label="Gerenciar Dados", command=self.controller.abrir_pontos)
+        gerenciamento.add_command(label="Gerenciar Feriados", command=self.controller.abrir_feriados)
+        gerenciamento.add_command(label="Gerar Planilha", command=self.controller.abrir_planilhas)
+        gerenciamento.add_command(label="Alterar Senha de Administrador",
+                                  command=self.controller.alterar_senha)
+
+        utilitarios.add_command(label="Alterar Minha Senha",
+                                command=self.controller.alterar_minha_senha)
 
     def _criar_formulario(self, turnos, icone):
         frame = tk.Frame(self, bg=AZUL_MEDIO)

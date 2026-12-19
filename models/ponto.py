@@ -69,6 +69,13 @@ class PontoModel:
                 (nome, horario, data, tipo, origem, self._momento_atual(), cod),
             )
 
+    def renomear_colaborador(self, nome_antigo, nome_novo):
+        """Passa os pontos para o novo nome, pois eles são ligados ao nome."""
+        with conectar(self.caminho) as conn:
+            conn.execute(
+                "UPDATE pontos SET nome_pontos = ? WHERE nome_pontos = ? COLLATE NOCASE",
+                (nome_novo, nome_antigo))
+
     def excluir(self, cod):
         with conectar(self.caminho) as conn:
             conn.execute("DELETE FROM pontos WHERE cod = ?", (cod,))

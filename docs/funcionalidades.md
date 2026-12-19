@@ -8,6 +8,7 @@ Descreve o comportamento atual. Os defeitos estão em
 | Ação | Senha exigida |
 |---|---|
 | Registrar o próprio ponto (automático ou manual) | Do colaborador |
+| Alterar a própria senha | Do colaborador (a atual) |
 | Adicionar, alterar ou excluir colaboradores | De administrador |
 | Adicionar, alterar ou excluir pontos | De administrador |
 | Remover dados antigos | De administrador |
@@ -49,8 +50,20 @@ A diferença fica visível em "Gerenciar Dados". Dias anteriores dependem do adm
 ## Gerenciar Colaboradores
 
 Lista os colaboradores e permite incluir, alterar e excluir. Um duplo clique preenche o código e
-o nome, mas não a senha (P5). A senha tem no máximo 20 caracteres. Para incluir, nome e senha são
-obrigatórios. A lista da tela principal é atualizada na hora.
+o nome, mas não a senha. A senha tem no máximo 20 caracteres. A lista da tela principal é
+atualizada na hora.
+
+- **Novo:** nome e senha são obrigatórios, e o nome não pode estar em uso.
+- **Alterar:** com a senha em branco, a atual é mantida. Ao mudar o nome, os pontos acompanham. As
+  planilhas já geradas continuam com o nome antigo até serem geradas de novo. Se já existirem pontos
+  com o nome novo, o sistema pergunta antes de juntá-los.
+- **Excluir:** remove o colaborador, suas faltas e seus atestados, mas não os pontos (P4).
+
+## Alterar a própria senha
+
+Em **Utilitários > Alterar Minha Senha**, o colaborador escolhe o nome, informa a senha atual e
+digita a nova duas vezes. Quem esqueceu a senha precisa pedir uma nova ao administrador, em
+"Gerenciar Colaboradores".
 
 ## Gerenciar Dados (pontos)
 
@@ -102,7 +115,7 @@ de 8h de segunda a sexta, 4h no sábado e 0h em domingos e feriados.
 
 ## Feriados
 
-Em **Opções > Gerenciar Feriados**. Cada feriado é definido uma única vez e vale para todos os
+Em **Gerenciamento > Gerenciar Feriados**. Cada feriado é definido uma única vez e vale para todos os
 colaboradores. Adicionar e excluir exigem a senha de administrador.
 
 - **Adicionar nacionais:** calcula e cadastra os feriados nacionais do ano mostrado, inclusive a

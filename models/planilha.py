@@ -196,6 +196,16 @@ class PlanilhaModel:
         celulas = [sheet[f"{coluna}{self._linha(data)}"].value for coluna in COLUNAS]
         return [valor if isinstance(valor, int) else 0 for valor in celulas]
 
+    def importar_todos_atestados(self, nome):
+        """Importa os atestados de todas as planilhas do colaborador.
+
+        Precisa ser feito antes de renomeá-lo, pois a planilha é reconhecida pelo nome.
+        """
+        cod = self.colaboradores.obter_codigo(nome)
+        for caminho in self.pasta.glob(f"[0-1][0-9]-*/{cod}-*.xlsx"):
+            mes, ano = caminho.parent.name.split("-")
+            self._importar_atestados(self._abrir(caminho)[1], nome, int(mes), int(ano))
+
     def _importar_atestados(self, sheet, nome, mes, ano):
         """Leva para o banco os atestados que versões antigas gravavam só na planilha."""
         if sheet["D4"].value != nome:

@@ -29,6 +29,8 @@ class ColaboradoresView(JanelaModal):
         self.entry_nome.place(relx=0.05, rely=0.68, relwidth=0.9)
 
         criar_label(frame, "Senha", 12).place(relx=0.05, rely=0.81)
+        criar_label(frame, "(ao alterar, deixe em branco para manter a atual)", 8,
+                    negrito=False).place(relx=0.21, rely=0.825)
         self.entry_senha = tk.Entry(frame, show="*")
         limitar_caracteres(self.entry_senha, 20)
         self.entry_senha.place(relx=0.05, rely=0.90, relwidth=0.9)

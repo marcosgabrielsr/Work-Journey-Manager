@@ -3,7 +3,7 @@
 Levantamento de 19/12/2026. Salvo indicação contrária, cada item foi confirmado executando o
 sistema ou conferindo o código. Os cálculos da planilha foram conferidos no LibreOffice.
 
-Os números são fixos: os que faltam na sequência (P1, P3, P8 e P9) já foram resolvidos.
+Os números são fixos: os que faltam na sequência (P1, P3, P5, P8 e P9) já foram resolvidos.
 
 ## Prioridade alta: resultado errado ou perda de dados
 
@@ -13,18 +13,12 @@ uma falta sem justificativa.
 **Ajuste:** mudar a fórmula da coluna K do modelo para ignorar atestados.
 
 ### P4. Os pontos são ligados ao nome, e não ao código do colaborador
-- Renomear um colaborador faz os pontos antigos deixarem de aparecer na planilha dele.
-- Dois colaboradores podem ter o mesmo nome. Nesse caso, dividem os pontos, e a senha e o código
-  usados são sempre de um só.
-- Excluir um colaborador mantém os pontos dele no banco.
+Ao renomear, o sistema leva os pontos junto, e não aceita mais nomes repetidos. Ainda assim:
+- Excluir um colaborador mantém os pontos dele no banco. Quem for cadastrado depois com o mesmo nome
+  herda esses pontos.
+- Se já houver nomes repetidos de versões antigas, eles dividem os pontos e não podem ser renomeados.
 
-**Ajuste:** gravar o código do colaborador em `pontos` e impedir nomes repetidos.
-
-### P5. Alterar só o nome do colaborador apaga a senha dele
-O duplo clique não preenche a senha, e "Alterar" grava o campo vazio. Depois disso, o colaborador
-recebe "Colaborador não encontrado" ao registrar o ponto.
-**Contorno:** sempre digitar a senha ao alterar.
-**Ajuste:** manter a senha atual quando o campo estiver vazio.
+**Ajuste:** gravar o código do colaborador em `pontos`.
 
 ### P6. Qualquer pessoa pode ver os pontos de todos
 "Gerenciar Dados" e "Gerenciar Colaboradores" abrem sem senha. As alterações já exigem senha.
@@ -63,7 +57,8 @@ gerar a planilha no Windows enquanto ela está aberta no Excel. Ao lançar falta
 feriados esse caso já é avisado.
 
 ### P15. "Alterar" e "Excluir" confirmam sucesso mesmo sem código
-Com o código vazio ou inexistente, nada muda, mas a mensagem diz que deu certo.
+Acontece em "Gerenciar Dados". Com o código vazio ou inexistente, nada muda, mas a mensagem diz que
+deu certo.
 
 ## Prioridade baixa: melhorias
 
