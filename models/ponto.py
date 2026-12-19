@@ -2,11 +2,20 @@
 
 O tipo do ponto é o momento do dia: 0 = início do turno, 1 = saída para o almoço,
 2 = retorno do almoço, 3 = fim do turno.
+
+A origem diz como o horário foi informado, e registrado_em é o momento real
+(DD/MM/AAAA HH:MM) em que o ponto foi gravado ou alterado pela última vez. Pontos
+gravados antes de essas colunas existirem ficam com NULL, pois não há como saber.
 """
 from datetime import datetime
 
 import config
 from models.banco import conectar
+
+
+ORIGEM_AUTOMATICA = 0  # horário do computador
+ORIGEM_MANUAL = 1      # digitado pelo próprio colaborador
+ORIGEM_ADMIN = 2       # incluído ou alterado pelo administrador
 
 
 class PontoModel:
@@ -22,28 +31,42 @@ class PontoModel:
                     nome_pontos CHAR(40) NOT NULL,
                     horario CHAR(8) NOT NULL,
                     data CHAR(10) NOT NULL,
-                    tipo INTEGER NOT NULL
+                    tipo INTEGER NOT NULL,
+                    origem INTEGER,
+                    registrado_em CHAR(16)
                 );
             """)
+            # Atualiza bancos criados antes de essas colunas existirem
+            existentes = [coluna[1] for coluna in conn.execute("PRAGMA table_info(pontos)")]
+            for coluna, tipo in (("origem", "INTEGER"), ("registrado_em", "CHAR(16)")):
+                if coluna not in existentes:
+                    conn.execute(f"ALTER TABLE pontos ADD COLUMN {coluna} {tipo}")
 
-    def adicionar(self, nome, horario, data, tipo):
+    @staticmethod
+    def _momento_atual():
+        return datetime.now().strftime("%d/%m/%Y %H:%M")
+
+    def adicionar(self, nome, horario, data, tipo, origem):
         with conectar(self.caminho) as conn:
             conn.execute(
-                "INSERT INTO pontos (nome_pontos, horario, data, tipo) VALUES (?, ?, ?, ?)",
-                (nome, horario, data, tipo),
+                """INSERT INTO pontos (nome_pontos, horario, data, tipo, origem, registrado_em)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (nome, horario, data, tipo, origem, self._momento_atual()),
             )
 
-    def registrar_agora(self, nome, tipo):
-        """Grava o ponto com a data e a hora atuais do computador."""
+    def registrar_hoje(self, nome, tipo, horario_manual=None):
+        """Grava o ponto de hoje com a hora do computador ou com a digitada (HHMM)."""
         agora = datetime.now()
-        self.adicionar(nome, agora.strftime("%H%M"), agora.strftime("%d/%m/%Y"), tipo)
+        origem = ORIGEM_AUTOMATICA if horario_manual is None else ORIGEM_MANUAL
+        self.adicionar(nome, horario_manual or agora.strftime("%H%M"),
+                       agora.strftime("%d/%m/%Y"), tipo, origem)
 
-    def alterar(self, cod, nome, horario, data, tipo):
+    def alterar(self, cod, nome, horario, data, tipo, origem):
         with conectar(self.caminho) as conn:
             conn.execute(
-                """UPDATE pontos SET nome_pontos = ?, horario = ?, data = ?, tipo = ?
-                   WHERE cod = ?""",
-                (nome, horario, data, tipo, cod),
+                """UPDATE pontos SET nome_pontos = ?, horario = ?, data = ?, tipo = ?,
+                   origem = ?, registrado_em = ? WHERE cod = ?""",
+                (nome, horario, data, tipo, origem, self._momento_atual(), cod),
             )
 
     def excluir(self, cod):
@@ -63,15 +86,15 @@ class PontoModel:
         onde = f"WHERE {' AND '.join(condicoes)}" if condicoes else ""
         with conectar(self.caminho) as conn:
             return conn.execute(
-                f"""SELECT cod, nome_pontos, horario, data, tipo
+                f"""SELECT cod, nome_pontos, horario, data, tipo, origem, registrado_em
                     FROM pontos {onde} ORDER BY nome_pontos ASC""",
                 valores,
             ).fetchall()
 
-    def tipos_registrados_hoje(self, nome):
-        """Retorna o conjunto de tipos que o colaborador já registrou hoje."""
+    def registrados_hoje(self, nome):
+        """Retorna um dicionário {tipo: horário} com o que o colaborador já registrou hoje."""
         hoje = datetime.now().strftime("%d/%m/%Y")
-        return {tipo for *_, tipo in self.buscar(nome, hoje)}
+        return {tipo: horario for _, _, horario, _, tipo, *_ in self.buscar(nome, hoje)}
 
     def horarios_do_mes(self, nome, mes, ano):
         """Retorna um dicionário {(data, tipo): horário} com os pontos do mês."""

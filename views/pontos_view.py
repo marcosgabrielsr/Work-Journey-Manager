@@ -2,13 +2,13 @@
 import tkinter as tk
 from tkinter import ttk
 
-from views.componentes import (AZUL_ESCURO, AZUL_MEDIO, CampoData, JanelaModal, criar_botao,
+from views.componentes import (AZUL_ESCURO, AZUL_MEDIO, CampoFormatado, JanelaModal, criar_botao,
                                criar_label, preencher)
 
 
 class PontosView(JanelaModal):
     def __init__(self, master, controller, colaboradores, momentos):
-        super().__init__(master, "Gerenciar Pontos", "600x520+100+100")
+        super().__init__(master, "Gerenciar Pontos", "760x520+100+100")
         self.controller = controller
         self._momentos = momentos
         self._criar_menu()
@@ -49,7 +49,7 @@ class PontosView(JanelaModal):
         self.entry_horario.place(relx=0.05, rely=0.79, relwidth=0.15)
 
         criar_label(frame, "Data", 10, negrito=False).place(relx=0.28, rely=0.70)
-        self.entry_data = CampoData(frame, font=fonte_campo)
+        self.entry_data = CampoFormatado(frame, font=fonte_campo)
         self.entry_data.place(relx=0.28, rely=0.79, relwidth=0.15)
 
         criar_label(frame, "Momento", 10, negrito=False).place(relx=0.51, rely=0.70)
@@ -90,6 +90,8 @@ class PontosView(JanelaModal):
             ("horario", "Horario", 40),
             ("data", "Data", 60),
             ("momento", "Momento", 30),
+            ("origem", "Origem", 80),
+            ("registrado_em", "Registrado em", 120),
         )
         self.tabela = ttk.Treeview(frame, height=3, columns=[coluna for coluna, *_ in colunas])
         self.tabela.column("#0", width=1)
@@ -101,22 +103,25 @@ class PontosView(JanelaModal):
         barra = ttk.Scrollbar(frame, orient="vertical", command=self.tabela.yview)
         self.tabela.configure(yscrollcommand=barra.set)
         barra.place(relx=0.96, rely=0.05, relwidth=0.028, relheight=0.85)
+        self.tabela.tag_configure("destaque", background="#FFE08A", foreground="black")
         self.tabela.bind("<Double-1>", self._ao_clicar_duas_vezes)
 
     def _ao_clicar_duas_vezes(self, _evento):
         self.limpar()
         for item in self.tabela.selection():
-            codigo, nome, horario, data, tipo = self.tabela.item(item, "values")
+            codigo, nome, horario, data, tipo, *_ = self.tabela.item(item, "values")
             preencher(self.entry_codigo, codigo)
             self.cb_nome.set(nome)
             preencher(self.entry_horario, horario)
             preencher(self.entry_data, data)
             self.cb_momento.current(int(tipo))
 
-    def mostrar(self, pontos):
+    def mostrar(self, pontos, destaque):
+        """Preenche a tabela, colorindo os pontos cuja origem é igual a destaque."""
         self.tabela.delete(*self.tabela.get_children())
         for ponto in pontos:
-            self.tabela.insert("", tk.END, values=ponto)
+            tags = ("destaque",) if destaque in ponto[5:] else ()
+            self.tabela.insert("", tk.END, values=ponto, tags=tags)
 
     def obter_codigo(self):
         return self.entry_codigo.get()

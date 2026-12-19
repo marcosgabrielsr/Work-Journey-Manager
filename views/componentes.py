@@ -89,8 +89,18 @@ def formatar_data_ou_mes(texto):
     return f"*/{digitos}"
 
 
-class CampoData(tk.Entry):
-    """Caixa de texto que insere as barras da data automaticamente."""
+def formatar_horario(texto):
+    """Aplica a máscara HH:MM conforme o usuário digita."""
+    digitos = "".join(filter(str.isdigit, texto))[:4]
+    return f"{digitos[:2]}:{digitos[2:]}" if len(digitos) > 2 else digitos
+
+
+def _contar_separadores(texto):
+    return texto.count("/") + texto.count(":")
+
+
+class CampoFormatado(tk.Entry):
+    """Caixa de texto que insere os separadores da data ou do horário automaticamente."""
 
     def __init__(self, master, formatador=formatar_data, **opcoes):
         self._formatador = formatador
@@ -107,8 +117,8 @@ class CampoData(tk.Entry):
 
         self._texto.set(novo)
 
-        # Corrige o cursor de acordo com as barras que entraram ou saíram antes dele
-        diferenca = novo[:cursor].count("/") - original[:cursor].count("/")
+        # Corrige o cursor de acordo com os separadores que entraram ou saíram antes dele
+        diferenca = _contar_separadores(novo[:cursor]) - _contar_separadores(original[:cursor])
         posicao = max(0, min(len(novo), cursor + diferenca))
         # Espera a interface atualizar o texto antes de mover o cursor
         self.after_idle(self.icursor, posicao)

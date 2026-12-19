@@ -1,7 +1,7 @@
 """Janela com colaborador e data, usada para atestados e para adicionar/remover faltas."""
 from tkinter import ttk
 
-from views.componentes import CampoData, JanelaModal, criar_botao, criar_label, formatar_data
+from views.componentes import CampoFormatado, JanelaModal, criar_botao, criar_label, formatar_data
 
 
 class FaltasView(JanelaModal):
@@ -16,7 +16,7 @@ class FaltasView(JanelaModal):
         self.cb_colaborador.place(relx=0.5, rely=0.25, width=360, anchor="center")
 
         criar_label(self, "Data:", 14).place(relx=0.05, rely=0.36)
-        self.entry_data = CampoData(self, formatador, font=("verdana", 12))
+        self.entry_data = CampoFormatado(self, formatador, font=("verdana", 12))
         self.entry_data.place(relx=0.5, rely=0.55, width=360, anchor="center")
 
         criar_botao(self, texto_botao, self._confirmar).place(relx=0.5, rely=0.89, anchor="center")

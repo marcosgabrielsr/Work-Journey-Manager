@@ -1,10 +1,18 @@
 """Controller da janela de pontos."""
 from controllers.faltas_controller import FaltasController
+from models.ponto import ORIGEM_ADMIN, ORIGEM_AUTOMATICA, ORIGEM_MANUAL
 from views.componentes import avisar
 from views.pontos_view import PontosView
 
 # A posição de cada texto é o tipo gravado no banco de dados
 MOMENTOS = ("inicio", "saida almoço", "volta almoço", "fim")
+
+# Texto mostrado na tabela. Pontos antigos, sem origem gravada, ficam em branco.
+ORIGENS = {
+    ORIGEM_AUTOMATICA: "Automático",
+    ORIGEM_MANUAL: "Manual",
+    ORIGEM_ADMIN: "Administrador",
+}
 
 
 class PontosController:
@@ -14,11 +22,16 @@ class PontosController:
         nomes = colaboradores.listar_nomes()
         self.view = PontosView(master, self, nomes, MOMENTOS)
         self.faltas = FaltasController(self.view, planilhas, nomes)
-        self.view.mostrar(self.model.buscar())
+        self._mostrar(self.model.buscar())
+
+    def _mostrar(self, pontos):
+        linhas = [(*dados, ORIGENS.get(origem, ""), registrado_em or "")
+                  for *dados, origem, registrado_em in pontos]
+        self.view.mostrar(linhas, destaque=ORIGENS[ORIGEM_MANUAL])
 
     def _atualizar(self):
         self.view.limpar()
-        self.view.mostrar(self.model.buscar())
+        self._mostrar(self.model.buscar())
 
     def _ler_dados(self):
         """Retorna os dados do formulário, ou None (com aviso) se faltar o momento."""
@@ -33,7 +46,7 @@ class PontosController:
             return
         dados = self._ler_dados()
         if dados:
-            self.model.adicionar(*dados)
+            self.model.adicionar(*dados, ORIGEM_ADMIN)
             self._atualizar()
             avisar("Pontos adicionados")
 
@@ -42,7 +55,7 @@ class PontosController:
             return
         dados = self._ler_dados()
         if dados:
-            self.model.alterar(self.view.obter_codigo(), *dados)
+            self.model.alterar(self.view.obter_codigo(), *dados, ORIGEM_ADMIN)
             self._atualizar()
             avisar("Alteração realizada")
 
@@ -58,7 +71,7 @@ class PontosController:
         if nome is None and data is None:
             avisar("Nenhum filtro selecionado")
             return
-        self.view.mostrar(self.model.buscar(nome, data))
+        self._mostrar(self.model.buscar(nome, data))
         self.view.limpar()
 
     def remover_dados_antigos(self):

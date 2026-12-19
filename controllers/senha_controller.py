@@ -14,12 +14,11 @@ class SenhaController:
         """
         if not self.model.existe():
             self._cadastrar(master)
-            autorizado = False
-        else:
-            digitada = SenhaView(master, "Confirmar Senha",
-                                 "Insira a senha para confirmar a ação: ", "Confirmar").pedir()
-            autorizado = self.model.verificar(digitada)
+            return False
 
+        digitada = SenhaView(master, "Confirmar Senha",
+                             "Insira a senha para confirmar a ação: ", "Confirmar").pedir()
+        autorizado = self.model.verificar(digitada)
         if not autorizado:
             avisar("Senha inválida")
         return autorizado
@@ -41,5 +40,8 @@ class SenhaController:
 
     def _cadastrar(self, master):
         nova = SenhaView(master, "Cadastrar Senha", "Insira a nova senha: ", "Cadastrar").pedir()
-        if nova is not None:
+        if nova:
             self.model.definir(nova)
+            avisar("Senha cadastrada!")
+        else:
+            avisar("Nenhuma senha foi cadastrada")

@@ -1,4 +1,6 @@
 """Controller da janela principal. Cria os models e abre as outras janelas."""
+from datetime import datetime
+
 import config
 from controllers.colaboradores_controller import ColaboradoresController
 from controllers.planilha_controller import PlanilhaController
@@ -33,16 +35,22 @@ class MainController:
         self.view.mostrar_colaboradores(self.colaboradores.listar_nomes())
 
     def registrar_ponto(self):
-        nome, turno, senha = self.view.obter_dados()
-        registrados = self.pontos.tipos_registrados_hoje(nome)
+        nome, turno, horario, senha = self.view.obter_dados()
+        registrados = self.pontos.registrados_hoje(nome)
 
         if turno in registrados:
             avisar("Ponto já gravado", ERRO_GRAVACAO)
             return
         # turno é -1 quando nada foi selecionado
-        if turno < 0 or not registrados.issuperset(range(turno)):
+        if turno < 0 or not registrados.keys() >= set(range(turno)):
             avisar("Verifique o turno", ERRO_GRAVACAO)
             return
+        if horario is not None:
+            erro = self._validar_horario(horario, turno, registrados)
+            if erro:
+                avisar(erro, ERRO_GRAVACAO)
+                return
+            horario = horario.replace(":", "")
 
         senha_correta = self.colaboradores.obter_senha(nome)
         if not senha_correta:
@@ -50,9 +58,24 @@ class MainController:
         elif senha != senha_correta:
             avisar("Senha inválida", ERRO_GRAVACAO)
         else:
-            self.pontos.registrar_agora(nome, turno)
+            self.pontos.registrar_hoje(nome, turno, horario)
             avisar("Ponto adicionado!")
             self.view.limpar()
+
+    @staticmethod
+    def _validar_horario(horario, turno, registrados):
+        """Retorna a mensagem de erro do horário digitado (HH:MM), ou None se for válido."""
+        try:
+            digitado = datetime.strptime(horario, "%H:%M").time()
+        except ValueError:
+            digitado = None
+        if digitado is None or len(horario) != 5:
+            return "Digite um horário válido, no formato HH:MM"
+        if digitado > datetime.now().time():
+            return "O horário não pode ser maior que o atual"
+        if turno > 0 and horario.replace(":", "") < registrados[turno - 1]:
+            return "O horário não pode ser menor que o do momento anterior"
+        return None
 
     def abrir_colaboradores(self):
         ColaboradoresController(self.view, self.colaboradores, self.senha,
