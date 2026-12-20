@@ -6,9 +6,10 @@ from views.planilha_view import PlanilhaView
 
 
 class PlanilhaController:
-    def __init__(self, master, planilhas, feriados, colaboradores, pontos):
+    def __init__(self, master, planilhas, feriados, ocorrencias, colaboradores, pontos):
         self.model = planilhas
         self.feriados = feriados
+        self.ocorrencias = ocorrencias
         self.colaboradores = colaboradores
         self.pontos = pontos
         self.view = PlanilhaView(master, self.gerar, self.prever)
@@ -36,8 +37,8 @@ class PlanilhaController:
             avisar("Não há colaboradores cadastrados")
             return
         self._oferecer_nacionais(periodo[1])
-        PreviaController(self.view, *periodo, self.colaboradores, self.pontos, self.model,
-                         ao_gerar=lambda: self._gerar(*periodo))
+        PreviaController(self.view, *periodo, self.colaboradores, self.pontos, self.ocorrencias,
+                         self.model, ao_gerar=lambda: self._gerar(*periodo))
 
     def gerar(self, mes, ano):
         periodo = self._ler_mes(mes, ano)

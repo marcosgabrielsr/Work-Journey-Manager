@@ -2,7 +2,7 @@
 from controllers.feriados_controller import aviso_de_falhas
 from controllers.validacao import ler_data
 from models import ocorrencia as oc
-from models.planilha import ATESTADO, DOMINGO, FALTA, FERIADO
+from models.planilha import ATESTADO, FALTA
 from views.componentes import avisar, formatar_data_ou_mes
 from views.faltas_view import FaltasView
 
@@ -61,12 +61,11 @@ class FaltasController:
         situacao, tem_pontos = self._situacoes(nome, data)[data]
         if situacao == ATESTADO:
             avisar("Atestado já adicionado")
-        elif situacao == FERIADO:
+        elif self.feriados.em(data):
             avisar("Este dia é feriado")
-        elif situacao != FALTA and (tem_pontos or data.weekday() == DOMINGO):
+        elif oc.ATESTADO not in self.planilhas.lancamentos_permitidos(data, situacao, tem_pontos, {}):
             avisar("Não houve falta neste dia")
         else:
-            # Inclui dias futuros, já que o atestado pode cobrir vários dias
             self._gravar(view, nome, [data], oc.ATESTADO, "Atestado adicionado")
 
     def adicionar_falta(self, view, nome, texto_data):

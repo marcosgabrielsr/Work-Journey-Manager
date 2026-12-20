@@ -11,18 +11,20 @@ COR_ALTERADO = "#A8D8FF"
 COR_INVALIDO = "#FFB3B3"
 CORES_SITUACAO = {"erro": "#FFB3B3", "atencao": "#FFE08A", "feriado": "#B6F2B6", "normal": "white"}
 
-TITULOS = ("Dia", "Semana", "Entrada", "Saída almoço", "Volta almoço", "Fim", "Situação")
-LARGURAS = (50, 80, 95, 110, 110, 95, 270)
+TITULOS = ("Dia", "Semana", "Entrada", "Saída almoço", "Volta almoço", "Fim", "Situação", "")
+LARGURAS = (50, 80, 95, 110, 110, 95, 280, 60)
+COLUNA_SITUACAO = 6
 MAXIMO_DE_DIAS = 31
 
 
 class PreviaView(JanelaModal):
     def __init__(self, master, controller, titulo, colaboradores):
-        super().__init__(master, "Pré-visualização das Planilhas", "880x640+60+20")
+        super().__init__(master, "Pré-visualização das Planilhas", "940x640+60+20")
         self.controller = controller
         self._celulas = []   # [linha][coluna]
         self._linhas = []    # widgets de cada linha, na ordem das colunas
         self._situacoes = []
+        self._botoes = []     # abrem o menu de faltas e atestados de cada dia
         self._total_de_dias = 0
         self._carregando = False
 
@@ -54,7 +56,7 @@ class PreviaView(JanelaModal):
         frame = tk.Frame(self, bg=AZUL_ESCURO)
         frame.pack(side="bottom", fill="x", padx=12, pady=10)
         for texto, cor in (("Digitado pelo colaborador", COR_MANUAL),
-                           ("Alterado, não salvo", COR_ALTERADO), ("Inválido", COR_INVALIDO)):
+                           ("Alterado, não salvo (*)", COR_ALTERADO), ("Inválido", COR_INVALIDO)):
             tk.Label(frame, text=texto, bg=cor, font=fonte(8, negrito=False), padx=6).pack(
                 side="left", padx=(0, 6))
 
@@ -69,8 +71,8 @@ class PreviaView(JanelaModal):
         for coluna, texto in enumerate(TITULOS):
             titulo = criar_label(cabecalho, texto, 9)
             titulo.grid(row=0, column=coluna, pady=4)
-        # A última coluna é alinhada à esquerda, como os textos dela
-        titulo.grid(sticky="w", padx=(8, 0))
+            if coluna == COLUNA_SITUACAO:
+                titulo.grid(sticky="w", padx=(8, 0))
 
         corpo = tk.Frame(self, bg=AZUL_MEDIO)
         corpo.pack(side="top", fill="both", expand=True, padx=12)
@@ -111,13 +113,25 @@ class PreviaView(JanelaModal):
             celulas.append(celula)
         situacao = tk.Label(self._grade, bg=AZUL_MEDIO, font=fonte(9, negrito=False), anchor="w")
 
-        widgets = [dia, semana, *celulas, situacao]
+        botao = criar_botao(self._grade, "Mudar", lambda: self._abrir_opcoes(linha), 8)
+        botao.config(pady=0, bd=1, takefocus=0)
+
+        widgets = [dia, semana, *celulas, situacao, botao]
         for coluna, widget in enumerate(widgets):
             widget.grid(row=linha, column=coluna, pady=1)
         situacao.grid(sticky="w", padx=(8, 0))
         self._linhas.append(widgets)
         self._celulas.append(celulas)
         self._situacoes.append(situacao)
+        self._botoes.append(botao)
+
+    def _abrir_opcoes(self, linha):
+        """Mostra o menu do dia, com as opções [(texto, função)] dadas pelo controller."""
+        menu = tk.Menu(self, tearoff=0)
+        for texto, funcao in self.controller.opcoes_do_dia(linha):
+            menu.add_command(label=texto, command=funcao)
+        botao = self._botoes[linha]
+        menu.tk_popup(botao.winfo_rootx(), botao.winfo_rooty() + botao.winfo_height())
 
     # ------------------------------------------------------------- navegação
 
@@ -179,6 +193,10 @@ class PreviaView(JanelaModal):
     def mostrar_situacao(self, linha, texto, tipo):
         """O tipo é uma das chaves de CORES_SITUACAO."""
         self._situacoes[linha].config(text=texto, fg=CORES_SITUACAO[tipo])
+
+    def permitir_mudar(self, linha, permitir):
+        """Habilita ou não o menu de faltas e atestados do dia."""
+        self._botoes[linha].config(state="normal" if permitir else "disabled")
 
     def obter_linha(self, linha):
         return [celula.get() for celula in self._celulas[linha]]

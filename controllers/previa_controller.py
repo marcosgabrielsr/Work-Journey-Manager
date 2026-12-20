@@ -2,23 +2,29 @@
 from calendar import monthrange
 from datetime import date
 
+from controllers.feriados_controller import aviso_de_falhas
 from models import ocorrencia as oc
 from models.planilha import ATESTADO, FALTA, FERIADO
 from models.ponto import ORIGEM_MANUAL, normalizar_horario
 from views.componentes import avisar, formatar_horario, perguntar, perguntar_ou_cancelar, resumir
 from views.previa_view import BRANCO, COR_ALTERADO, COR_INVALIDO, COR_MANUAL, PreviaView
 
+LANCAMENTOS = ((oc.FALTA, "Marcar falta"), (oc.ATESTADO, "Adicionar atestado"),
+               (oc.ABONO, "Remover falta ou atestado"))
 DIAS_DA_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 
 
 class PreviaController:
     """Não pede a senha ao salvar: ela já foi pedida para chegar a esta janela."""
 
-    def __init__(self, master, mes, ano, colaboradores, pontos, planilhas, ao_gerar):
+    def __init__(self, master, mes, ano, colaboradores, pontos, ocorrencias, planilhas,
+                 ao_gerar):
         self.mes, self.ano = mes, ano
         self.pontos = pontos
+        self.model_ocorrencias = ocorrencias
         self.planilhas = planilhas
         self.ao_gerar = ao_gerar
+        self.colaboradores = colaboradores
         self.nomes = colaboradores.listar_nomes()
         self.datas = [date(ano, mes, dia) for dia in range(1, monthrange(ano, mes)[1] + 1)]
         self.view = PreviaView(master, self, f"Horários de {mes:02d}/{ano}", self.nomes)
@@ -28,6 +34,7 @@ class PreviaController:
 
     def _carregar(self, nome):
         self.nome = nome
+        self.lancamentos = {}  # {data: tipo} das faltas e atestados ainda não salvos
         self.gravados = self.pontos.detalhes_do_mes(nome, self.mes, self.ano)
         self.ocorrencias, self.feriados = self.planilhas.contexto_do_mes(nome, self.mes, self.ano)
 
@@ -83,7 +90,40 @@ class PreviaController:
         self.view.pintar_celula(linha, coluna, cor)
 
     def _atualizar_situacao(self, linha):
-        self.view.mostrar_situacao(linha, *self._descrever(linha))
+        texto, tipo = self._descrever(linha)
+        if self.datas[linha] in self.lancamentos:
+            texto = f"{texto or 'Sem falta'} *"
+        self.view.mostrar_situacao(linha, texto, tipo)
+        self.view.permitir_mudar(linha, self.editavel and bool(self.opcoes_do_dia(linha)))
+
+    def _calcular_situacao(self, linha):
+        """O mesmo cálculo da planilha, com o que está na tela."""
+        data = self.datas[linha]
+        ocorrencias = self.ocorrencias | {
+            dia.strftime("%d/%m/%Y"): tipo for dia, tipo in self.lancamentos.items()}
+        return self.planilhas.calcular_situacao(
+            data, self.view.obter_linha(linha), ocorrencias, self.feriados)
+
+    # ------------------------------------------------------- faltas e atestados
+
+    def opcoes_do_dia(self, linha):
+        """Retorna [(texto, função)] com o que pode ser lançado no dia."""
+        data = self.datas[linha]
+        permitidos = self.planilhas.lancamentos_permitidos(
+            data, self._calcular_situacao(linha), any(self.view.obter_linha(linha)), self.feriados)
+        opcoes = [(texto, lambda t=tipo: self.lancar(linha, t))
+                  for tipo, texto in LANCAMENTOS if tipo in permitidos]
+        if data in self.lancamentos:
+            opcoes.append(("Desfazer", lambda: self.lancar(linha, None)))
+        return opcoes
+
+    def lancar(self, linha, tipo):
+        """Prepara uma falta, um atestado ou a remoção deles. Com None, desfaz."""
+        data = self.datas[linha]
+        self.lancamentos.pop(data, None)
+        if tipo is not None and tipo != self.ocorrencias.get(data.strftime("%d/%m/%Y")):
+            self.lancamentos[data] = tipo
+        self._atualizar_situacao(linha)
 
     def _descrever(self, linha):
         """Retorna (texto, tipo) com o que a planilha vai mostrar no dia."""
@@ -96,8 +136,7 @@ class PreviaController:
             return "Horário inválido", "erro"
 
         preenchidos = sum(1 for texto in textos if texto)
-        # O mesmo cálculo da planilha, com o que está na tela
-        situacao = self.planilhas.calcular_situacao(data, textos, self.ocorrencias, self.feriados)
+        situacao = self._calcular_situacao(linha)
         if situacao == FERIADO:
             return f"Feriado: {self.feriados[data]}", "feriado"
         if situacao in (FALTA, ATESTADO):
@@ -107,7 +146,8 @@ class PreviaController:
             return "Registro incompleto", "atencao"
         if data in self.feriados:
             return f"Feriado trabalhado: {self.feriados[data]}", "feriado"
-        if not preenchidos and self.ocorrencias.get(data.strftime("%d/%m/%Y")) == oc.ABONO:
+        gravada = self.ocorrencias.get(data.strftime("%d/%m/%Y"))
+        if not preenchidos and self.lancamentos.get(data, gravada) == oc.ABONO:
             return "Falta removida", "normal"
         return "", "normal"
 
@@ -123,7 +163,7 @@ class PreviaController:
     def salvar(self):
         """Grava as alterações na tela. Retorna False se não for possível ou desejado."""
         alteracoes = self._alteracoes()
-        if not alteracoes:
+        if not alteracoes and not self.lancamentos:
             return True
 
         for (linha, coluna), texto in alteracoes.items():
@@ -146,16 +186,29 @@ class PreviaController:
         self.pontos.definir_horarios(self.nome, {
             (self.datas[linha].strftime("%d/%m/%Y"), coluna): normalizar_horario(texto)
             for (linha, coluna), texto in alteracoes.items()})
+        falhas = self._gravar_lancamentos()
         self._carregar(self.nome)
+        if falhas:
+            avisar(aviso_de_falhas(falhas).strip())
         return True
+
+    def _gravar_lancamentos(self):
+        """Grava faltas e atestados e atualiza a planilha, como em Gerenciar Dados.
+
+        Retorna os nomes cuja planilha não pôde ser atualizada.
+        """
+        cod = self.colaboradores.obter_codigo(self.nome)
+        for data, tipo in self.lancamentos.items():
+            self.model_ocorrencias.definir(cod, data, tipo)
+        return self.planilhas.atualizar_dias(sorted(self.lancamentos), [self.nome])
 
     def _resolver_pendencias(self):
         """Pergunta o que fazer com o que não foi salvo. Retorna False para continuar aqui."""
-        alteracoes = self._alteracoes()
-        if not alteracoes:
+        total = len(self._alteracoes()) + len(self.lancamentos)
+        if not total:
             return True
         resposta = perguntar_ou_cancelar(
-            f"Há {len(alteracoes)} alteração(ões) não salva(s) de {self.nome}.\n\nDeseja salvar?")
+            f"Há {total} alteração(ões) não salva(s) de {self.nome}.\n\nDeseja salvar?")
         if resposta is None:
             return False
         return self.salvar() if resposta else True

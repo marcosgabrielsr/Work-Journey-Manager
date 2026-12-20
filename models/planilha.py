@@ -223,6 +223,20 @@ class PlanilhaModel:
         return NORMAL
 
     @staticmethod
+    def lancamentos_permitidos(data, situacao, tem_pontos, feriados):
+        """Retorna as ocorrências que podem ser lançadas no dia: FALTA, ATESTADO ou ABONO."""
+        if data in feriados:
+            return set()
+        if situacao == FALTA:
+            return {oc.ATESTADO, oc.ABONO}
+        if situacao == ATESTADO:
+            return {oc.FALTA, oc.ABONO}
+        # O atestado pode cobrir dias futuros, mas não dias trabalhados nem domingos
+        if tem_pontos or data.weekday() == DOMINGO:
+            return {oc.FALTA}
+        return {oc.FALTA, oc.ATESTADO}
+
+    @staticmethod
     def _valores_do_banco(horarios, data):
         texto = data.strftime("%d/%m/%Y")
         return [int(horarios.get((texto, tipo), 0)) for tipo in range(len(COLUNAS))]

@@ -106,8 +106,8 @@ class MainController:
 
     def abrir_planilhas(self):
         if self.senha.autorizar(self.view):
-            PlanilhaController(self.view, self.planilhas, self.feriados, self.colaboradores,
-                               self.pontos)
+            PlanilhaController(self.view, self.planilhas, self.feriados, self.ocorrencias,
+                               self.colaboradores, self.pontos)
 
     def alterar_senha(self):
         self.senha.alterar(self.view)

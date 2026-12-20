@@ -141,7 +141,10 @@ falta, atestado, feriado ou registro incompleto.
   sistema pergunta o que fazer com elas.
 - **Editar:** digite o horário na célula; apagar o conteúdo exclui o ponto. As setas para cima e para baixo
   e a tecla Enter mudam de dia. A situação é recalculada enquanto se digita.
-- **Salvar:** grava de uma vez todas as alterações do colaborador, com origem "Administrador". Horários
+- **Faltas e atestados:** o botão **Mudar**, no fim de cada linha, permite marcar falta, adicionar atestado ou
+  remover, com as mesmas regras de "Gerenciar Dados". O que ainda não foi salvo aparece com um `*` e pode ser
+  desfeito no mesmo botão. Em feriados, o botão fica desabilitado.
+- **Salvar:** grava de uma vez todas as alterações do colaborador. Os horários ficam com origem "Administrador". Horários
   inválidos não são aceitos, e horários fora de ordem pedem confirmação. A senha não é pedida de novo, pois
   já foi usada para chegar a esta janela.
 - **Gerar planilhas:** gera as de **todos** os colaboradores.
@@ -152,7 +155,7 @@ falta, atestado, feriado ou registro incompleto.
 | Azul | Alterado e ainda não salvo |
 | Vermelho | Horário inválido |
 
-Faltas e atestados aparecem, mas são alterados em "Gerenciar Dados". Se os pontos do mês já foram removidos
+Se os pontos do mês já foram removidos
 do banco, a janela mostra os horários da planilha, só para leitura.
 
 ## Feriados
@@ -171,7 +174,8 @@ As planilhas que já existem são atualizadas na hora, só nos dias envolvidos.
 
 ## Faltas e atestados
 
-Ficam em **Gerenciar Dados > Opções Avançadas** e exigem a senha de administrador. São gravados no
+Ficam na [pré-visualização](#pré-visualização) e em **Gerenciar Dados > Opções Avançadas**, que também permite
+remover as faltas do mês inteiro. Exigem a senha de administrador. São gravados no
 banco. Se a planilha do mês já existir, o dia é atualizado nela; se não, a informação entra quando
 ela for gerada.
 
