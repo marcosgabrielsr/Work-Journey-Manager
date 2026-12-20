@@ -44,6 +44,11 @@ class PlanilhaController:
                 "podem virar falta.\n\nCadastrar agora para todos os colaboradores?"):
             self.model.atualizar_dias(self.feriados.adicionar(calcular_nacionais(ano)))
 
-        self.model.gerar_todas(mes, ano, exceto=manter)
+        falhas = self.model.gerar_todas(mes, ano, exceto=manter)
+        if falhas:
+            # A janela continua aberta para tentar de novo
+            avisar("Estas planilhas não puderam ser gravadas. Se estiverem abertas no Excel, "
+                   f"feche-as e clique em Aplicar de novo:\n\n{resumir(falhas)}")
+            return
         self.view.destroy()
         avisar("Planilhas criadas")

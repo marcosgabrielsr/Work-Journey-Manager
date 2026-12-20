@@ -16,10 +16,17 @@ Descreve o comportamento atual. Os defeitos estão em
 | Adicionar ou excluir feriados | De administrador |
 | Adicionar atestado, adicionar ou remover faltas | De administrador |
 | Alterar a senha de administrador | De administrador (a atual) |
-| Abrir as janelas de gerenciamento e buscar pontos | Nenhuma (P6) |
+| Abrir "Gerenciar Colaboradores" e "Gerenciar Dados" | De administrador |
+| Abrir "Gerenciar Feriados" para consulta | Nenhuma |
 
-A senha de administrador é pedida a cada ação. Se ela ainda não existir, o sistema abre o
+A senha de administrador é pedida para abrir a janela e de novo a cada alteração. Se ela ainda não existir, o sistema abre o
 cadastro, e a ação precisa ser repetida depois.
+
+## Erros inesperados
+
+O sistema mostra um aviso e grava os detalhes, com data e hora, em `erros.log`. Ao gerar planilhas, se
+alguma não puder ser gravada, por exemplo por estar aberta no Excel, as demais são geradas, e o sistema
+diz quais faltaram.
 
 ## Registrar o ponto (tela principal)
 
@@ -87,6 +94,7 @@ atualizada. Os valores anteriores não são guardados.
 - **Buscar:** filtra por nome, por data ou pelos dois, conforme as opções marcadas. A data pode
   ser parcial: `05/07` encontra esse dia em qualquer ano. Para voltar à lista completa, reabra a
   janela.
+- **Alterar e excluir:** exigem um ponto existente, escolhido com um duplo clique.
 - **Adicionar e alterar:** exigem colaborador, horário, data e momento válidos.
 - **Remover dados antigos:** apaga todos os pontos que não são do mês atual. Antes, mostra quantos
   serão apagados em cada mês e quais colaboradores ainda não têm a planilha, pede confirmação e a

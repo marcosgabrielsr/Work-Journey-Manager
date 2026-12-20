@@ -81,9 +81,16 @@ class PlanilhaModel:
     # ----------------------------------------------------------------- geração
 
     def gerar_todas(self, mes, ano, exceto=()):
+        """Gera as planilhas do mês e retorna os nomes cujos arquivos não puderam ser gravados."""
+        falhas = []
         for nome in self.colaboradores.listar_nomes():
-            if nome not in exceto:
+            if nome in exceto:
+                continue
+            try:
                 self.gerar(nome, mes, ano)
+            except PermissionError:
+                falhas.append(nome)
+        return falhas
 
     def com_horarios_so_na_planilha(self, mes, ano):
         """Retorna quem perderia horários se a planilha do mês fosse gerada de novo.

@@ -3,6 +3,7 @@ from datetime import datetime
 
 import config
 from controllers.colaboradores_controller import ColaboradoresController
+from controllers.erros import tratar_erro
 from controllers.faltas_controller import FaltasController
 from controllers.feriados_controller import FeriadosController
 from controllers.planilha_controller import PlanilhaController
@@ -34,6 +35,8 @@ class MainController:
         self.senha = SenhaController(SenhaModel())
 
         self.view = MainView(self, TURNOS, config.ICONE_USUARIO)
+        # O tkinter chama este método quando um clique ou evento causa um erro
+        self.view.report_callback_exception = tratar_erro
         self.atualizar_colaboradores()
 
     def iniciar(self):
@@ -84,11 +87,15 @@ class MainController:
         return None
 
     def abrir_colaboradores(self):
+        if not self.senha.autorizar(self.view):
+            return
         ColaboradoresController(self.view, self.colaboradores, self.pontos, self.ocorrencias,
                                 self.planilhas, self.senha,
                                 ao_alterar=self.atualizar_colaboradores)
 
     def abrir_pontos(self):
+        if not self.senha.autorizar(self.view):
+            return
         faltas = FaltasController(self.colaboradores, self.ocorrencias, self.feriados,
                                   self.planilhas, self.senha)
         PontosController(self.view, self.pontos, self.colaboradores, self.planilhas, faltas,

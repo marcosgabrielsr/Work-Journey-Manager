@@ -9,6 +9,7 @@ Todos os arquivos ficam na raiz do projeto. Os caminhos são definidos em `confi
 | `senha.json` | Senha de administrador | Não |
 | `planilhas/MM-AAAA/COD-MM-AAAA.xlsx` | Planilhas geradas (COD é o código do colaborador) | Não |
 | `backups/pontos_DATA_HORA.bd` | Cópias feitas antes de remover dados antigos | Não |
+| `erros.log` | Detalhes dos erros inesperados | Não |
 | `controle_de_ponto.xlsx` | Modelo das planilhas | Sim |
 
 O que não está no git não tem nenhuma cópia automática. Faça backup desses arquivos.

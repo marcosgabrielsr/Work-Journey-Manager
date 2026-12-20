@@ -58,6 +58,14 @@ class PontosController:
             return nome, horario, data.strftime("%d/%m/%Y"), tipo
         return None
 
+    def _ler_codigo(self):
+        """Retorna o código do ponto escolhido, ou avisa e retorna None se ele não existir."""
+        codigo = self.view.obter_codigo()
+        if not self.model.existe(codigo):
+            avisar("Selecione um ponto na lista com um duplo clique")
+            return None
+        return codigo
+
     def adicionar(self):
         if not self.senha.autorizar(self.view):
             return
@@ -68,18 +76,20 @@ class PontosController:
             avisar("Pontos adicionados")
 
     def alterar(self):
-        if not self.senha.autorizar(self.view):
+        codigo = self._ler_codigo()
+        if codigo is None or not self.senha.autorizar(self.view):
             return
         dados = self._ler_dados()
         if dados:
-            self.model.alterar(self.view.obter_codigo(), *dados, ORIGEM_ADMIN)
+            self.model.alterar(codigo, *dados, ORIGEM_ADMIN)
             self._atualizar()
             avisar("Alteração realizada")
 
     def excluir(self):
-        if not self.senha.autorizar(self.view):
+        codigo = self._ler_codigo()
+        if codigo is None or not self.senha.autorizar(self.view):
             return
-        self.model.excluir(self.view.obter_codigo())
+        self.model.excluir(codigo)
         self._atualizar()
         avisar("Pontos excluídos")
 

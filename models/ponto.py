@@ -93,6 +93,10 @@ class PontoModel:
         with conectar(self.caminho) as conn:
             conn.execute("DELETE FROM pontos WHERE cod = ?", (cod,))
 
+    def existe(self, cod):
+        with conectar(self.caminho) as conn:
+            return conn.execute("SELECT 1 FROM pontos WHERE cod = ?", (cod,)).fetchone() is not None
+
     def buscar(self, nome=None, data=None):
         """Lista os pontos, filtrando por nome e/ou pelo começo da data."""
         condicoes, valores = [], []
