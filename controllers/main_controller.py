@@ -60,10 +60,11 @@ class MainController:
                 return
             horario = normalizar_horario(horario)
 
-        senha_correta = self.colaboradores.obter_senha(nome)
-        if not senha_correta:
+        if self.colaboradores.obter_codigo(nome) is None:
             avisar("Colaborador não encontrado", ERRO_GRAVACAO)
-        elif senha != senha_correta:
+        elif not self.colaboradores.tem_senha(nome):
+            avisar("Colaborador sem senha. Peça ao administrador para cadastrar uma", ERRO_GRAVACAO)
+        elif not self.colaboradores.verificar_senha(nome, senha):
             avisar("Senha inválida", ERRO_GRAVACAO)
         else:
             self.pontos.registrar_hoje(nome, turno, horario)
@@ -110,7 +111,7 @@ class MainController:
     def _gravar_minha_senha(self, janela, nome, atual, nova, repetida):
         if not nome or not nova:
             avisar("Preencha todos os campos!")
-        elif atual != self.colaboradores.obter_senha(nome):
+        elif not self.colaboradores.verificar_senha(nome, atual):
             avisar("Senha atual inválida")
         elif nova != repetida:
             avisar("As novas senhas não são iguais")

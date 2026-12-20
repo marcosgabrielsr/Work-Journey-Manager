@@ -3,7 +3,7 @@
 Levantamento de 19/12/2026. Salvo indicação contrária, cada item foi confirmado executando o
 sistema ou conferindo o código. Os cálculos da planilha foram conferidos no LibreOffice.
 
-Os números são fixos: os que faltam na sequência (P1, P3, P5, P8, P9 e P11) já foram resolvidos.
+Os números são fixos: os que faltam na sequência (P1, P3, P5, P7, P8, P9 e P11) já foram resolvidos.
 
 ## Prioridade alta: resultado errado ou perda de dados
 
@@ -24,18 +24,18 @@ Ao renomear, o sistema leva os pontos junto, e não aceita mais nomes repetidos.
 "Gerenciar Dados" e "Gerenciar Colaboradores" abrem sem senha. As alterações já exigem senha.
 **Ajuste:** pedir a senha ao abrir essas janelas.
 
-### P7. Gerar de novo a planilha de um mês já apagado perde os horários
-Depois de "Remover dados antigos", gerar a planilha de um desses meses substitui os horários por
-faltas. Lançar faltas, atestados e feriados nesse mês é seguro, pois só altera os dias envolvidos.
-**Contorno:** recuperar os pontos do backup (veja [dados.md](dados.md#backups)).
-**Ajuste:** avisar antes de gerar a planilha de um mês sem pontos no banco.
-
 ## Prioridade média: incompleto ou confuso
 
-### P10. Senhas em texto puro
-As senhas em `colab.bd` e `senha.json` podem ser lidas por quem tiver acesso aos arquivos. Versões
-antigas deles continuam no histórico do git.
-**Ajuste:** gravar apenas o hash, trocar as senhas já usadas e avaliar a limpeza do histórico.
+### P10. Dados antigos expostos no histórico do git
+O sistema já guarda as senhas protegidas, mas versões antigas de `senha.json` e `colab.bd`, com senhas
+em texto puro, e de `pontos.bd` e das planilhas continuam no histórico do repositório. Em 19/12/2026 ele
+estava público.
+**Ajuste:** tornar o repositório privado, trocar todas as senhas e limpar o histórico.
+
+### P24. Quem tem acesso à pasta contorna a senha de administrador
+Apagar `senha.json` faz o sistema pedir o cadastro de uma senha nova. Os bancos e as planilhas também
+podem ser abertos e alterados por fora.
+**Ajuste:** restringir o acesso à pasta pelo usuário do sistema operacional.
 
 ### P12. O total de "Ocorrências" da planilha é sempre zero
 A fórmula conta células com o texto "FALTA", mas o sistema escreve "Falta sem Justificativa".

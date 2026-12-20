@@ -1,12 +1,14 @@
 """Model dos colaboradores (colab.bd)."""
 import config
 from models.banco import conectar
+from models.criptografia import conferir, esta_protegida, proteger
 
 
 class ColaboradorModel:
     def __init__(self, caminho=config.BD_COLABORADORES):
         self.caminho = caminho
         self._criar_tabela()
+        self._proteger_senhas_antigas()
 
     def _criar_tabela(self):
         with conectar(self.caminho) as conn:
@@ -17,6 +19,19 @@ class ColaboradorModel:
                     senha CHAR(40) NOT NULL
                 );
             """)
+
+    def _proteger_senhas_antigas(self):
+        """Converte as senhas que versões antigas gravavam em texto puro."""
+        with conectar(self.caminho) as conn:
+            # Sem isto, o texto antigo poderia continuar em partes livres do arquivo
+            conn.execute("PRAGMA secure_delete = ON")
+            antigas = [(proteger(senha), cod)
+                       for cod, senha in conn.execute("SELECT cod, senha FROM colab").fetchall()
+                       if senha and not esta_protegida(senha)]
+            conn.executemany("UPDATE colab SET senha = ? WHERE cod = ?", antigas)
+        if antigas:
+            with conectar(self.caminho) as conn:
+                conn.execute("VACUUM")
 
     def listar(self):
         """Retorna uma lista de (código, nome), em ordem alfabética."""
@@ -31,7 +46,7 @@ class ColaboradorModel:
     def adicionar(self, nome, senha):
         with conectar(self.caminho) as conn:
             conn.execute(
-                "INSERT INTO colab (nome_colab, senha) VALUES (?, ?)", (nome, senha)
+                "INSERT INTO colab (nome_colab, senha) VALUES (?, ?)", (nome, proteger(senha))
             )
 
     def renomear(self, cod, nome):
@@ -40,7 +55,7 @@ class ColaboradorModel:
 
     def definir_senha(self, cod, senha):
         with conectar(self.caminho) as conn:
-            conn.execute("UPDATE colab SET senha = ? WHERE cod = ?", (senha, cod))
+            conn.execute("UPDATE colab SET senha = ? WHERE cod = ?", (proteger(senha), cod))
 
     def excluir(self, cod):
         with conectar(self.caminho) as conn:
@@ -63,9 +78,11 @@ class ColaboradorModel:
         """Retorna o código do colaborador, ou None se ele não existir."""
         return self._obter_campo("cod", nome)
 
-    def obter_senha(self, nome):
-        """Retorna a senha do colaborador, ou None se ele não existir."""
-        return self._obter_campo("senha", nome)
+    def tem_senha(self, nome):
+        return bool(self._obter_campo("senha", nome))
+
+    def verificar_senha(self, nome, senha):
+        return conferir(senha, self._obter_campo("senha", nome) or "")
 
     def _obter_campo(self, campo, nome):
         # "campo" é sempre um valor fixo definido nesta classe, nunca vem do usuário

@@ -80,9 +80,20 @@ class PlanilhaModel:
 
     # ----------------------------------------------------------------- geração
 
-    def gerar_todas(self, mes, ano):
+    def gerar_todas(self, mes, ano, exceto=()):
         for nome in self.colaboradores.listar_nomes():
-            self.gerar(nome, mes, ano)
+            if nome not in exceto:
+                self.gerar(nome, mes, ano)
+
+    def com_horarios_so_na_planilha(self, mes, ano):
+        """Retorna quem perderia horários se a planilha do mês fosse gerada de novo.
+
+        Acontece quando os pontos já foram apagados em "Remover dados antigos".
+        """
+        return [nome for nome in self.colaboradores.listar_nomes()
+                if not self.pontos.horarios_do_mes(nome, mes, ano)
+                and any(tem_pontos for _, tem_pontos
+                        in self.situacoes_do_mes(nome, mes, ano).values())]
 
     def gerar(self, nome, mes, ano):
         """Cria (ou recria) a planilha do mês com o que está no banco."""

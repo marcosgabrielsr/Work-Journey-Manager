@@ -7,6 +7,7 @@ main.py                        inicia o sistema
 config.py                      caminhos dos arquivos
 models/                        dados e regras de armazenamento
   banco.py                     conexão com o SQLite
+  criptografia.py              hash das senhas
   colaborador.py               colab.bd
   ponto.py                     pontos.bd
   ocorrencia.py                faltas e atestados (pontos.bd)

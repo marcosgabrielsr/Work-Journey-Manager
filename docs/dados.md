@@ -19,7 +19,7 @@ O que não está no git não tem nenhuma cópia automática. Faça backup desses
 |---|---|---|
 | `cod` | INTEGER | Chave primária |
 | `nome_colab` | CHAR(40) | Não é único (P4) |
-| `senha` | CHAR(40) | Texto puro (P10) |
+| `senha` | CHAR(40) | Hash (veja [Senhas](#senhas)); vazio se não houver senha |
 
 ## pontos.bd, tabela `pontos`
 
@@ -75,10 +75,22 @@ pontos não são, pois não dá para diferenciá-las de faltas já corrigidas. L
 ## senha.json
 
 ```json
-{"senha": "..."}
+{"senha": "pbkdf2_sha256$600000$..."}
 ```
 
 Arquivos antigos também têm o campo `confirn`, que não é mais usado.
+
+## Senhas
+
+As senhas dos colaboradores e do administrador são gravadas como hash (PBKDF2-SHA256 com sal), do qual
+não dá para obter a senha original. Por isso ninguém consegue consultar uma senha esquecida, só definir
+outra.
+
+Senhas em texto puro de versões antigas são convertidas na primeira abertura, e continuam valendo.
+**Depois disso, a versão antiga do sistema não reconhece mais as senhas**: para voltar a ela, é preciso
+restaurar cópias de `colab.bd` e `senha.json` feitas antes da atualização.
+
+Se a senha de administrador for esquecida, feche o sistema, apague `senha.json` e cadastre outra.
 
 ## controle_de_ponto.xlsx
 

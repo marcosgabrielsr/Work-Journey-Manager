@@ -26,12 +26,24 @@ class PlanilhaController:
                    "Gerenciar Dados:\n\n" + resumir(invalidos))
             return
 
+        # Sem isto, os horários dessas planilhas seriam trocados por faltas
+        manter = self.model.com_horarios_so_na_planilha(mes, ano)
+        if manter:
+            aviso = ("Os pontos destes colaboradores não estão mais no banco, mas os horários estão "
+                     f"na planilha atual:\n\n{resumir(manter)}\n\nEssas planilhas serão mantidas "
+                     "como estão. Para gerá-las de novo, recupere antes os pontos da pasta backups.")
+            if len(manter) == len(self.colaboradores.listar_nomes()):
+                avisar(aviso)
+                return
+            if not perguntar(f"{aviso}\n\nGerar as planilhas dos demais?"):
+                return
+
         # A senha de administrador já foi pedida para abrir esta janela
         if self.feriados.faltam_nacionais(ano) and perguntar(
                 f"Os feriados nacionais de {ano} ainda não foram cadastrados, e esses dias "
                 "podem virar falta.\n\nCadastrar agora para todos os colaboradores?"):
             self.model.atualizar_dias(self.feriados.adicionar(calcular_nacionais(ano)))
 
-        self.model.gerar_todas(mes, ano)
+        self.model.gerar_todas(mes, ano, exceto=manter)
         self.view.destroy()
         avisar("Planilhas criadas")

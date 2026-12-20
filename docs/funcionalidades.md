@@ -32,7 +32,7 @@ O sistema verifica, nesta ordem:
 1. O momento ainda não foi registrado hoje ("Ponto já gravado").
 2. Um momento foi escolhido e todos os anteriores já foram registrados ("Verifique o turno").
 3. O horário digitado, se houver, é válido.
-4. O colaborador existe e tem senha ("Colaborador não encontrado").
+4. O colaborador existe ("Colaborador não encontrado") e tem senha ("Colaborador sem senha").
 5. A senha está correta ("Senha inválida").
 
 ### Horário automático e manual
@@ -101,6 +101,10 @@ faltas, os atestados e os feriados são mantidos.
 
 Se houver algum horário inválido no mês, gravado por uma versão antiga, o sistema mostra quais são e
 não gera nenhuma planilha até que sejam corrigidos.
+
+Se os pontos de alguém já foram removidos do banco, mas os horários ainda estão na planilha, ela é
+mantida como está, e o sistema oferece gerar só as dos demais. Para gerá-la de novo, recupere antes os
+pontos do [backup](dados.md#backups).
 
 Se nenhum feriado nacional do ano estiver cadastrado, o sistema oferece cadastrá-los antes.
 
