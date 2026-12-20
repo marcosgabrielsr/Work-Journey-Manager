@@ -7,15 +7,28 @@ A origem diz como o horário foi informado, e registrado_em é o momento real
 (DD/MM/AAAA HH:MM) em que o ponto foi gravado ou alterado pela última vez. Pontos
 gravados antes de essas colunas existirem ficam com NULL, pois não há como saber.
 """
+import re
 from datetime import datetime
 
 import config
-from models.banco import conectar
+from models.banco import conectar, fazer_backup
 
 
 ORIGEM_AUTOMATICA = 0  # horário do computador
 ORIGEM_MANUAL = 1      # digitado pelo próprio colaborador
 ORIGEM_ADMIN = 2       # incluído ou alterado pelo administrador
+
+DATA_ISO = "substr(data, 7, 4) || '-' || substr(data, 4, 2) || '-' || substr(data, 1, 2)"
+# Recebe o mês (MM) e o ano (AAAA) atuais
+FORA_DO_MES_ATUAL = f"(strftime('%m', {DATA_ISO}) != ? OR strftime('%Y', {DATA_ISO}) != ?)"
+
+
+def normalizar_horario(texto):
+    """Converte HH:MM, HHMM ou HMM para HHMM. Retorna None se o horário for inválido."""
+    partes = re.fullmatch(r"([0-9]{1,2}):?([0-9]{2})", texto.strip())
+    if not partes or int(partes[1]) > 23 or int(partes[2]) > 59:
+        return None
+    return f"{int(partes[1]):02d}{partes[2]}"
 
 
 class PontoModel:
@@ -103,29 +116,47 @@ class PontoModel:
         hoje = datetime.now().strftime("%d/%m/%Y")
         return {tipo: horario for _, _, horario, _, tipo, *_ in self.buscar(nome, hoje)}
 
-    def horarios_do_mes(self, nome, mes, ano):
-        """Retorna um dicionário {(data, tipo): horário} com os pontos do mês."""
+    def _pontos_do_mes(self, nome, mes, ano):
         with conectar(self.caminho) as conn:
-            linhas = conn.execute(
+            return conn.execute(
                 """SELECT data, tipo, horario FROM pontos
                    WHERE nome_pontos = ? COLLATE NOCASE AND data LIKE ?
                    ORDER BY cod""",
                 (nome, f"__/{mes:02d}/{ano}"),
             ).fetchall()
 
+    def horarios_do_mes(self, nome, mes, ano):
+        """Retorna {(data, tipo): horário em HHMM}, ignorando os horários inválidos."""
         horarios = {}
-        for data, tipo, horario in linhas:
-            # Se houver pontos repetidos, vale o primeiro que foi gravado
-            horarios.setdefault((data, tipo), horario)
+        for data, tipo, texto in self._pontos_do_mes(nome, mes, ano):
+            horario = normalizar_horario(texto)
+            if horario:
+                # Se houver pontos repetidos, vale o primeiro que foi gravado
+                horarios.setdefault((data, tipo), horario)
         return horarios
 
-    def remover_meses_anteriores(self):
-        """Apaga todos os pontos que não são do mês atual."""
-        agora = datetime.now()
-        data_iso = "substr(data, 7, 4) || '-' || substr(data, 4, 2) || '-' || substr(data, 1, 2)"
+    def horarios_invalidos(self, nome, mes, ano):
+        """Retorna [(data, horário)] dos pontos do mês com horário inválido."""
+        return [(data, horario) for data, _, horario in self._pontos_do_mes(nome, mes, ano)
+                if normalizar_horario(horario) is None]
+
+    def contar_fora_do_mes_atual(self):
+        """Retorna [(MM/AAAA, quantidade)] do que remover_fora_do_mes_atual apagaria."""
         with conectar(self.caminho) as conn:
-            conn.execute(
-                f"""DELETE FROM pontos
-                    WHERE strftime('%m', {data_iso}) != ? OR strftime('%Y', {data_iso}) != ?""",
-                (agora.strftime("%m"), agora.strftime("%Y")),
-            )
+            return conn.execute(
+                f"""SELECT substr(data, 4, 7), COUNT(*) FROM pontos
+                    WHERE {FORA_DO_MES_ATUAL}
+                    GROUP BY substr(data, 4, 7) ORDER BY substr(data, 7, 4), substr(data, 4, 2)""",
+                self._mes_e_ano_atuais()).fetchall()
+
+    def remover_fora_do_mes_atual(self):
+        """Faz um backup, apaga os pontos que não são do mês atual e retorna o backup."""
+        backup = fazer_backup(self.caminho)
+        with conectar(self.caminho) as conn:
+            conn.execute(f"DELETE FROM pontos WHERE {FORA_DO_MES_ATUAL}", self._mes_e_ano_atuais())
+        return backup
+
+    @staticmethod
+    def _mes_e_ano_atuais():
+        agora = datetime.now()
+        return agora.strftime("%m"), agora.strftime("%Y")

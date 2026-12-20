@@ -9,5 +9,6 @@ BD_PONTOS = BASE_DIR / "pontos.bd"
 ARQUIVO_SENHA = BASE_DIR / "senha.json"
 MODELO_PLANILHA = BASE_DIR / "controle_de_ponto.xlsx"
 PASTA_PLANILHAS = BASE_DIR / "planilhas"
+PASTA_BACKUPS = BASE_DIR / "backups"
 
 ICONE_USUARIO = BASE_DIR / "assets" / "user_icon.png"

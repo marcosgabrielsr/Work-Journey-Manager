@@ -1,7 +1,6 @@
 """Controller das janelas de atestado e de adicionar/remover faltas."""
-from datetime import datetime
-
 from controllers.feriados_controller import aviso_de_falhas
+from controllers.validacao import ler_data
 from models import ocorrencia as oc
 from models.planilha import ATESTADO, DOMINGO, FALTA, FERIADO
 from views.componentes import avisar, formatar_data_ou_mes
@@ -34,10 +33,7 @@ class FaltasController:
     @staticmethod
     def _ler_data(nome, texto):
         """Converte a data digitada, ou avisa e retorna None se algo estiver errado."""
-        try:
-            data = datetime.strptime(texto, "%d/%m/%Y").date()
-        except ValueError:
-            data = None
+        data = ler_data(texto)
         if not nome or data is None:
             avisar("Selecione o colaborador e informe uma data válida")
             return None

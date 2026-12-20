@@ -1,6 +1,7 @@
 """Controller da janela de feriados."""
-from datetime import date, datetime
+from datetime import date
 
+from controllers.validacao import ler_data
 from models.feriado import calcular_facultativos, calcular_nacionais
 from views.componentes import avisar, perguntar
 from views.feriados_view import FeriadosView
@@ -30,11 +31,8 @@ class FeriadosController:
 
     def adicionar(self):
         texto, nome, anual = self.view.obter_dados()
-        try:
-            data = datetime.strptime(texto, "%d/%m/%Y").date()
-        except ValueError:
-            data = None
-        if data is None or data.year < 1900 or not nome:
+        data = ler_data(texto)
+        if data is None or not nome:
             avisar("Informe uma data válida e o nome do feriado")
             return
         existente = self.model.em(data)

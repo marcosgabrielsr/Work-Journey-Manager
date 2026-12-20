@@ -23,6 +23,7 @@ views/                         janelas
   faltas_view.py               atestado, adicionar e remover faltas
   senha_view.py                pedir, cadastrar e alterar senha
 controllers/                   um por janela ou assunto
+  validacao.py                 validações compartilhadas
 assets/                        ícone
 ```
 

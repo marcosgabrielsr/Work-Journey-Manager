@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from views.componentes import (AZUL_ESCURO, AZUL_MEDIO, CampoFormatado, JanelaModal, criar_botao,
-                               criar_label, preencher)
+                               criar_label, formatar_horario, preencher)
 
 
 class PontosView(JanelaModal):
@@ -45,7 +45,7 @@ class PontosView(JanelaModal):
         self.cb_nome.place(relx=0.05, rely=0.56, relwidth=0.7)
 
         criar_label(frame, "Horário", 10, negrito=False).place(relx=0.05, rely=0.70)
-        self.entry_horario = tk.Entry(frame, font=fonte_campo)
+        self.entry_horario = CampoFormatado(frame, formatar_horario, font=fonte_campo)
         self.entry_horario.place(relx=0.05, rely=0.79, relwidth=0.15)
 
         criar_label(frame, "Data", 10, negrito=False).place(relx=0.28, rely=0.70)

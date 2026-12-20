@@ -16,6 +16,13 @@ def perguntar(mensagem, titulo="Confirmação"):
     return messagebox.askyesno(titulo, mensagem)
 
 
+def resumir(linhas, maximo=10):
+    """Junta as linhas de uma mensagem, sem deixá-la maior que a tela."""
+    if len(linhas) > maximo:
+        linhas = [*linhas[:maximo], f"... e mais {len(linhas) - maximo}"]
+    return "\n".join(linhas)
+
+
 def fonte(tamanho, negrito=True):
     return ("verdana", tamanho, "bold" if negrito else "normal")
 

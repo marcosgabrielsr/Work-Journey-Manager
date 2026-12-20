@@ -8,6 +8,7 @@ Todos os arquivos ficam na raiz do projeto. Os caminhos são definidos em `confi
 | `pontos.bd` | Pontos, faltas, atestados e feriados (SQLite) | Não |
 | `senha.json` | Senha de administrador | Não |
 | `planilhas/MM-AAAA/COD-MM-AAAA.xlsx` | Planilhas geradas (COD é o código do colaborador) | Não |
+| `backups/pontos_DATA_HORA.bd` | Cópias feitas antes de remover dados antigos | Não |
 | `controle_de_ponto.xlsx` | Modelo das planilhas | Sim |
 
 O que não está no git não tem nenhuma cópia automática. Faça backup desses arquivos.
@@ -57,6 +58,13 @@ São apagadas quando o colaborador é excluído, pois o SQLite pode reaproveitar
 | `dia`, `mes`, `ano` | INTEGER | Data do feriado |
 | `nome` | CHAR(40) | |
 | `anual` | INTEGER | 1 se vale também para os anos seguintes |
+
+## Backups
+
+Cada arquivo em `backups/` é uma cópia completa de `pontos.bd`. Para restaurar, feche o sistema, guarde
+uma cópia do `pontos.bd` atual e substitua-o pelo backup. **Tudo o que foi gravado depois do backup
+deixa de aparecer**, então faça isso só para consultar ou gerar planilhas antigas e depois volte ao
+arquivo atual. Os backups não são apagados automaticamente.
 
 ## Atualização de versões antigas
 

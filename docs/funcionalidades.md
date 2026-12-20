@@ -87,14 +87,20 @@ atualizada. Os valores anteriores não são guardados.
 - **Buscar:** filtra por nome, por data ou pelos dois, conforme as opções marcadas. A data pode
   ser parcial: `05/07` encontra esse dia em qualquer ano. Para voltar à lista completa, reabra a
   janela.
-- **Remover dados antigos:** apaga todos os pontos que não são do mês atual. Gere as planilhas
-  antes (P7).
+- **Adicionar e alterar:** exigem colaborador, horário, data e momento válidos.
+- **Remover dados antigos:** apaga todos os pontos que não são do mês atual. Antes, mostra quantos
+  serão apagados em cada mês e quais colaboradores ainda não têm a planilha, pede confirmação e a
+  senha, e faz um backup. Se o backup falhar, nada é apagado. O sistema só confere se a planilha
+  existe: se ela foi gerada antes do fim do mês, gere-a de novo antes de remover.
 
 ## Planilhas
 
 **Gerar Planilha** cria um arquivo por colaborador para o mês e o ano informados, a partir de
 `controle_de_ponto.xlsx` e do que está no banco. Se a planilha já existir, ela é recriada, e as
 faltas, os atestados e os feriados são mantidos.
+
+Se houver algum horário inválido no mês, gravado por uma versão antiga, o sistema mostra quais são e
+não gera nenhuma planilha até que sejam corrigidos.
 
 Se nenhum feriado nacional do ano estiver cadastrado, o sistema oferece cadastrá-los antes.
 

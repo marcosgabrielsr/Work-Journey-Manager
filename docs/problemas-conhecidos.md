@@ -3,7 +3,7 @@
 Levantamento de 19/12/2026. Salvo indicação contrária, cada item foi confirmado executando o
 sistema ou conferindo o código. Os cálculos da planilha foram conferidos no LibreOffice.
 
-Os números são fixos: os que faltam na sequência (P1, P3, P5, P8 e P9) já foram resolvidos.
+Os números são fixos: os que faltam na sequência (P1, P3, P5, P8, P9 e P11) já foram resolvidos.
 
 ## Prioridade alta: resultado errado ou perda de dados
 
@@ -24,14 +24,11 @@ Ao renomear, o sistema leva os pontos junto, e não aceita mais nomes repetidos.
 "Gerenciar Dados" e "Gerenciar Colaboradores" abrem sem senha. As alterações já exigem senha.
 **Ajuste:** pedir a senha ao abrir essas janelas.
 
-### P7. "Remover dados antigos" apaga sem avisar o que será perdido
-Na virada do mês, apaga inclusive o mês que acabou de terminar, mesmo que as planilhas dele ainda
-não tenham sido geradas. Não há confirmação além da senha, nem como desfazer.
-
-Além disso, gerar de novo a planilha de um mês cujos pontos foram apagados substitui os horários
-por faltas. Lançar faltas, atestados e feriados nesse mês é seguro, pois só altera os dias
-envolvidos.
-**Ajuste:** mostrar quantos pontos serão apagados, pedir confirmação e fazer um backup antes.
+### P7. Gerar de novo a planilha de um mês já apagado perde os horários
+Depois de "Remover dados antigos", gerar a planilha de um desses meses substitui os horários por
+faltas. Lançar faltas, atestados e feriados nesse mês é seguro, pois só altera os dias envolvidos.
+**Contorno:** recuperar os pontos do backup (veja [dados.md](dados.md#backups)).
+**Ajuste:** avisar antes de gerar a planilha de um mês sem pontos no banco.
 
 ## Prioridade média: incompleto ou confuso
 
@@ -39,11 +36,6 @@ envolvidos.
 As senhas em `colab.bd` e `senha.json` podem ser lidas por quem tiver acesso aos arquivos. Versões
 antigas deles continuam no histórico do git.
 **Ajuste:** gravar apenas o hash, trocar as senhas já usadas e avaliar a limpeza do histórico.
-
-### P11. O formulário do administrador não valida horário, data nem nome
-Um horário como `08:00`, em vez de `0800`, é aceito, mas depois interrompe a geração das planilhas
-sem nenhum aviso na tela. O mesmo vale para a atualização das planilhas ao lançar faltas e feriados.
-**Ajuste:** usar nesse campo a mesma validação da tela principal.
 
 ### P12. O total de "Ocorrências" da planilha é sempre zero
 A fórmula conta células com o texto "FALTA", mas o sistema escreve "Falta sem Justificativa".
@@ -70,4 +62,4 @@ deu certo.
 - **P21.** "Gerenciar Dados" mostra o momento como número, e a busca não tem botão para voltar à
   lista completa.
 - **P22.** O menu "Sobre" está vazio.
-- **P23.** Não há backup automático nem testes automatizados.
+- **P23.** O único backup automático é o de "Remover dados antigos", e não há testes automatizados.

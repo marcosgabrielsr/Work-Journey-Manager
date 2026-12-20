@@ -67,6 +67,12 @@ class PlanilhaModel:
         caminho = self.caminho(self.colaboradores.obter_codigo(nome), mes, ano)
         return caminho if caminho.exists() else None
 
+    def sem_planilha(self, mes, ano):
+        """Retorna os colaboradores com pontos no mês, mas sem a planilha dele."""
+        return [nome for nome in self.colaboradores.listar_nomes()
+                if self.pontos.horarios_do_mes(nome, mes, ano)
+                and not self.localizar(nome, mes, ano)]
+
     def anos_com_planilhas(self):
         """Retorna os anos que têm alguma pasta MM-AAAA."""
         return sorted({int(pasta.name[3:]) for pasta in self.pasta.glob("[0-1][0-9]-*")

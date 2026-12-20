@@ -12,7 +12,7 @@ from models.colaborador import ColaboradorModel
 from models.feriado import FeriadoModel
 from models.ocorrencia import OcorrenciaModel
 from models.planilha import PlanilhaModel
-from models.ponto import PontoModel
+from models.ponto import PontoModel, normalizar_horario
 from models.senha import SenhaModel
 from views.componentes import avisar
 from views.main_view import MainView
@@ -58,7 +58,7 @@ class MainController:
             if erro:
                 avisar(erro, ERRO_GRAVACAO)
                 return
-            horario = horario.replace(":", "")
+            horario = normalizar_horario(horario)
 
         senha_correta = self.colaboradores.obter_senha(nome)
         if not senha_correta:
@@ -73,15 +73,12 @@ class MainController:
     @staticmethod
     def _validar_horario(horario, turno, registrados):
         """Retorna a mensagem de erro do horário digitado (HH:MM), ou None se for válido."""
-        try:
-            digitado = datetime.strptime(horario, "%H:%M").time()
-        except ValueError:
-            digitado = None
-        if digitado is None or len(horario) != 5:
+        digitado = normalizar_horario(horario)
+        if digitado is None:
             return "Digite um horário válido, no formato HH:MM"
-        if digitado > datetime.now().time():
+        if digitado > datetime.now().strftime("%H%M"):
             return "O horário não pode ser maior que o atual"
-        if turno > 0 and horario.replace(":", "") < registrados[turno - 1]:
+        if turno > 0 and digitado < (normalizar_horario(registrados[turno - 1]) or ""):
             return "O horário não pode ser menor que o do momento anterior"
         return None
 
@@ -93,14 +90,16 @@ class MainController:
     def abrir_pontos(self):
         faltas = FaltasController(self.colaboradores, self.ocorrencias, self.feriados,
                                   self.planilhas, self.senha)
-        PontosController(self.view, self.pontos, self.colaboradores, faltas, self.senha)
+        PontosController(self.view, self.pontos, self.colaboradores, self.planilhas, faltas,
+                         self.senha)
 
     def abrir_feriados(self):
         FeriadosController(self.view, self.feriados, self.planilhas, self.senha)
 
     def abrir_planilhas(self):
         if self.senha.autorizar(self.view):
-            PlanilhaController(self.view, self.planilhas, self.feriados)
+            PlanilhaController(self.view, self.planilhas, self.feriados, self.colaboradores,
+                               self.pontos)
 
     def alterar_senha(self):
         self.senha.alterar(self.view)
