@@ -98,9 +98,28 @@ class PlanilhaModel:
         Acontece quando os pontos já foram apagados em "Remover dados antigos".
         """
         return [nome for nome in self.colaboradores.listar_nomes()
-                if not self.pontos.horarios_do_mes(nome, mes, ano)
-                and any(tem_pontos for _, tem_pontos
-                        in self.situacoes_do_mes(nome, mes, ano).values())]
+                if self.horarios_so_na_planilha(nome, mes, ano)]
+
+    def horarios_so_na_planilha(self, nome, mes, ano):
+        """Retorna {data: [horários]} da planilha se o mês não tiver nenhum ponto no banco.
+
+        Se houver pontos no banco, ou se a planilha não tiver horários, retorna {}.
+        """
+        caminho = self.localizar(nome, mes, ano)
+        if not caminho or self.pontos.horarios_do_mes(nome, mes, ano):
+            return {}
+        sheet = self._abrir(caminho)[1]
+        datas = [date(ano, mes, dia) for dia in range(1, monthrange(ano, mes)[1] + 1)]
+        horarios = {data: self._valores({}, sheet, data) for data in datas}
+        return horarios if any(map(any, horarios.values())) else {}
+
+    def contexto_do_mes(self, nome, mes, ano):
+        """Retorna (ocorrências, feriados), como calcular_situacao espera."""
+        caminho = self.localizar(nome, mes, ano)
+        if caminho:
+            self._importar_atestados(self._abrir(caminho)[1], nome, mes, ano)
+        return (self.ocorrencias.do_mes(self.colaboradores.obter_codigo(nome), mes, ano),
+                self.feriados.do_ano(ano))
 
     def gerar(self, nome, mes, ano):
         """Cria (ou recria) a planilha do mês com o que está no banco."""
@@ -121,7 +140,7 @@ class PlanilhaModel:
         for dia in range(1, monthrange(ano, mes)[1] + 1):
             data = date(ano, mes, dia)
             valores = self._valores_do_banco(horarios, data)
-            situacao = self._calcular_situacao(data, valores, ocorrencias, feriados)
+            situacao = self.calcular_situacao(data, valores, ocorrencias, feriados)
             self._escrever_dia(sheet_pontos, data, valores, situacao, data in feriados)
 
         caminho = self.caminho(cod, mes, ano)
@@ -162,7 +181,7 @@ class PlanilhaModel:
 
         for data in dias:
             valores = self._valores(horarios, sheet, data)
-            situacao = self._calcular_situacao(data, valores, ocorrencias, feriados)
+            situacao = self.calcular_situacao(data, valores, ocorrencias, feriados)
             self._limpar_dia(sheet, modelo, data)
             self._escrever_dia(sheet, data, valores, situacao, data in feriados)
         workbook.save(caminho)
@@ -184,12 +203,12 @@ class PlanilhaModel:
         for dia in range(1, monthrange(ano, mes)[1] + 1):
             data = date(ano, mes, dia)
             valores = self._valores(horarios, sheet, data)
-            situacoes[data] = (self._calcular_situacao(data, valores, ocorrencias, feriados),
+            situacoes[data] = (self.calcular_situacao(data, valores, ocorrencias, feriados),
                                any(valores))
         return situacoes
 
     @staticmethod
-    def _calcular_situacao(data, valores, ocorrencias, feriados):
+    def calcular_situacao(data, valores, ocorrencias, feriados):
         if data in feriados:
             # Quem trabalhou no feriado mantém os horários, que contam como hora extra
             return NORMAL if any(valores) else FERIADO

@@ -16,6 +16,11 @@ def perguntar(mensagem, titulo="Confirmação"):
     return messagebox.askyesno(titulo, mensagem)
 
 
+def perguntar_ou_cancelar(mensagem, titulo="Confirmação"):
+    """Retorna True para sim, False para não e None para cancelar."""
+    return messagebox.askyesnocancel(titulo, mensagem)
+
+
 def resumir(linhas, maximo=10):
     """Junta as linhas de uma mensagem, sem deixá-la maior que a tela."""
     if len(linhas) > maximo:
@@ -119,6 +124,10 @@ class CampoFormatado(tk.Entry):
         self._texto = tk.StringVar(master)
         super().__init__(master, textvariable=self._texto, **opcoes)
         self._texto.trace_add("write", self._ao_digitar)
+
+    def ao_mudar(self, funcao):
+        """Chama a função sempre que o texto mudar, já formatado."""
+        self._texto.trace_add("write", lambda *_: funcao())
 
     def _ao_digitar(self, *_):
         cursor = self.index(tk.INSERT)

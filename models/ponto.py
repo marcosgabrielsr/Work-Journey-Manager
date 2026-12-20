@@ -123,7 +123,7 @@ class PontoModel:
     def _pontos_do_mes(self, nome, mes, ano):
         with conectar(self.caminho) as conn:
             return conn.execute(
-                """SELECT data, tipo, horario FROM pontos
+                """SELECT data, tipo, horario, origem FROM pontos
                    WHERE nome_pontos = ? COLLATE NOCASE AND data LIKE ?
                    ORDER BY cod""",
                 (nome, f"__/{mes:02d}/{ano}"),
@@ -132,16 +132,52 @@ class PontoModel:
     def horarios_do_mes(self, nome, mes, ano):
         """Retorna {(data, tipo): horário em HHMM}, ignorando os horários inválidos."""
         horarios = {}
-        for data, tipo, texto in self._pontos_do_mes(nome, mes, ano):
+        for data, tipo, texto, _ in self._pontos_do_mes(nome, mes, ano):
             horario = normalizar_horario(texto)
             if horario:
                 # Se houver pontos repetidos, vale o primeiro que foi gravado
                 horarios.setdefault((data, tipo), horario)
         return horarios
 
+    def detalhes_do_mes(self, nome, mes, ano):
+        """Retorna {(data, tipo): (horário em HHMM ou None se inválido, texto, origem)}.
+
+        Se houver pontos repetidos, retorna o que vai para a planilha.
+        """
+        detalhes = {}
+        for data, tipo, texto, origem in self._pontos_do_mes(nome, mes, ano):
+            atual = detalhes.get((data, tipo))
+            horario = normalizar_horario(texto)
+            if atual is None or (atual[0] is None and horario):
+                detalhes[data, tipo] = (horario, texto, origem)
+        return detalhes
+
+    def definir_horarios(self, nome, horarios):
+        """Grava {(data, tipo): horário em HHMM, ou None para apagar} de uma só vez.
+
+        Se algo falhar, nada é gravado. Pontos repetidos são reduzidos a um.
+        """
+        agora = self._momento_atual()
+        with conectar(self.caminho) as conn:
+            for (data, tipo), horario in horarios.items():
+                codigos = [cod for cod, in conn.execute(
+                    """SELECT cod FROM pontos
+                       WHERE nome_pontos = ? COLLATE NOCASE AND data = ? AND tipo = ?
+                       ORDER BY cod""", (nome, data, tipo))]
+                if horario and codigos:
+                    conn.execute(
+                        "UPDATE pontos SET horario = ?, origem = ?, registrado_em = ? WHERE cod = ?",
+                        (horario, ORIGEM_ADMIN, agora, codigos.pop(0)))
+                elif horario:
+                    conn.execute(
+                        """INSERT INTO pontos (nome_pontos, horario, data, tipo, origem, registrado_em)
+                           VALUES (?, ?, ?, ?, ?, ?)""",
+                        (nome, horario, data, tipo, ORIGEM_ADMIN, agora))
+                conn.executemany("DELETE FROM pontos WHERE cod = ?", [(cod,) for cod in codigos])
+
     def horarios_invalidos(self, nome, mes, ano):
         """Retorna [(data, horário)] dos pontos do mês com horário inválido."""
-        return [(data, horario) for data, _, horario in self._pontos_do_mes(nome, mes, ano)
+        return [(data, horario) for data, _, horario, _ in self._pontos_do_mes(nome, mes, ano)
                 if normalizar_horario(horario) is None]
 
     def contar_fora_do_mes_atual(self):

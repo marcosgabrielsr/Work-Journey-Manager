@@ -21,6 +21,7 @@ views/                         janelas
   pontos_view.py               gerenciar dados
   feriados_view.py             gerenciar feriados
   planilha_view.py             gerar planilha
+  previa_view.py               pré-visualizar e editar os horários do mês
   faltas_view.py               atestado, adicionar e remover faltas
   senha_view.py                pedir, cadastrar e alterar senha
 controllers/                   um por janela ou assunto

@@ -131,6 +131,30 @@ A situação de cada dia é definida nesta ordem:
 A própria planilha calcula horas trabalhadas, atrasos e horas extras. A carga horária do modelo é
 de 8h de segunda a sexta, 4h no sábado e 0h em domingos e feriados.
 
+### Pré-visualização
+
+Em **Gerenciamento > Gerar Planilha**, informe o mês e o ano e clique em **Pré-visualizar**. A janela mostra
+os quatro horários de cada dia de um colaborador e, na coluna "Situação", o que a planilha vai mostrar:
+falta, atestado, feriado ou registro incompleto.
+
+- **Trocar de colaborador:** pela lista ou com "Anterior" e "Próximo". Se houver alterações não salvas, o
+  sistema pergunta o que fazer com elas.
+- **Editar:** digite o horário na célula; apagar o conteúdo exclui o ponto. As setas para cima e para baixo
+  e a tecla Enter mudam de dia. A situação é recalculada enquanto se digita.
+- **Salvar:** grava de uma vez todas as alterações do colaborador, com origem "Administrador". Horários
+  inválidos não são aceitos, e horários fora de ordem pedem confirmação. A senha não é pedida de novo, pois
+  já foi usada para chegar a esta janela.
+- **Gerar planilhas:** gera as de **todos** os colaboradores.
+
+| Cor da célula | Significado |
+|---|---|
+| Amarelo | Digitado pelo próprio colaborador |
+| Azul | Alterado e ainda não salvo |
+| Vermelho | Horário inválido |
+
+Faltas e atestados aparecem, mas são alterados em "Gerenciar Dados". Se os pontos do mês já foram removidos
+do banco, a janela mostra os horários da planilha, só para leitura.
+
 ## Feriados
 
 Em **Gerenciamento > Gerenciar Feriados**. Cada feriado é definido uma única vez e vale para todos os

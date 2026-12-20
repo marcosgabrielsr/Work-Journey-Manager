@@ -31,7 +31,8 @@ podem ser abertos e alterados por fora.
 A fórmula conta células com o texto "FALTA", mas o sistema escreve "Falta sem Justificativa".
 
 ### P13. Dia com registro incompleto é descontado sem aviso
-Se só a entrada foi registrada, a planilha considera 0h trabalhadas e 8h de atraso.
+Se só a entrada foi registrada, a planilha considera 0h trabalhadas e 8h de atraso. A
+pré-visualização aponta esses dias como "Registro incompleto".
 
 ## Prioridade baixa: melhorias
 
